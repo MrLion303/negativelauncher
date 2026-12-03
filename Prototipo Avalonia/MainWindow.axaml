@@ -24,28 +24,25 @@
       <Setter Property="Background" Value="#36424D"/>
     </Style>
     <Style Selector="Button.window-control">
-      <Setter Property="Width" Value="28"/>
-      <Setter Property="Height" Value="28"/>
-      <Setter Property="MinWidth" Value="28"/>
+      <Setter Property="Width" Value="42"/>
+      <Setter Property="Height" Value="38"/>
+      <Setter Property="MinWidth" Value="42"/>
       <Setter Property="Padding" Value="0"/>
-      <Setter Property="Margin" Value="0,0,8,0"/>
-      <Setter Property="Background" Value="#303338"/>
+      <Setter Property="Margin" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Foreground" Value="#DDDDDD"/>
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
       <Setter Property="FontSize" Value="15"/>
       <Setter Property="FontWeight" Value="Normal"/>
-      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="CornerRadius" Value="0"/>
     </Style>
     <Style Selector="Button.window-control:pointerover">
-      <Setter Property="Background" Value="#454950"/>
+      <Setter Property="Background" Value="Transparent"/>
     </Style>
     <Style Selector="Button.window-control:pressed">
-      <Setter Property="Background" Value="#555A62"/>
-    </Style>
-    <Style Selector="Button.window-close:pointerover">
-      <Setter Property="Background" Value="#C42B35"/>
+      <Setter Property="Background" Value="Transparent"/>
     </Style>
     <Style Selector="TextBox">
       <Setter Property="Height" Value="34"/>
@@ -254,16 +251,8 @@
               <Path Stroke="#DDDDDD" StrokeThickness="1.4" StrokeLineCap="Square" Data="M 1,8 L 9,8"/>
             </Viewbox>
           </Button>
-          <Button Classes="window-control" Click="ToggleWindowSize_Click" ToolTip.Tip="Maximizar o restaurar">
-            <Viewbox Width="12" Height="12">
-              <Path Data="M 1,1 L 11,1 L 11,11 L 1,11 Z" Stroke="#DDDDDD" StrokeThickness="1.3" Fill="Transparent"/>
-            </Viewbox>
-          </Button>
-          <Button Classes="window-control window-close" Click="CloseWindow_Click" ToolTip.Tip="Cerrar">
-            <Viewbox Width="12" Height="12">
-              <Path Data="M 2,2 L 10,10 M 10,2 L 2,10" Stroke="#DDDDDD" StrokeThickness="1.5" StrokeLineCap="Round"/>
-            </Viewbox>
-          </Button>
+          <Button Classes="window-control" Content="□" Click="ToggleWindowSize_Click" ToolTip.Tip="Maximizar o restaurar"/>
+          <Button Classes="window-control" Content="×" Click="CloseWindow_Click" ToolTip.Tip="Cerrar"/>
         </StackPanel>
       </Grid>
     </Border>
