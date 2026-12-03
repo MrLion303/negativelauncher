@@ -56,6 +56,7 @@ expected = (
     "modpack-dialog.png",
     "developer.png",
     "settings.png",
+    "settings-accounts.png",
 )
 missing = []
 invalid = []
