@@ -34,6 +34,13 @@ public partial class MainWindow
             Console.WriteLine(
                 $"NEGATIVE_LAUNCHER_MSAL_CLIENT_ID_CONFIGURED={microsoftOAuthClientIdConfigured.ToString().ToLowerInvariant()}");
 
+            RequireUiSmokeCondition(
+                BrandLogo.IsVisible && BrandLogo.Source is not null && !BrandLogoFallback.IsVisible,
+                "mostrar el logo de Negative Client en la barra superior como Main");
+            RequireUiSmokeCondition(
+                HomeNav.Content is Avalonia.Controls.Shapes.Path,
+                "mantener el icono de Inicio de Main en lugar de sustituirlo por una imagen de marca");
+
             if (LoginGate.IsVisible)
             {
                 RequireUiSmokeCondition(
