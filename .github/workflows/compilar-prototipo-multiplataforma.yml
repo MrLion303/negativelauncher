@@ -215,6 +215,29 @@ jobs:
               sys.exit(1)
           print(f"Correcto: {len(handlers)} manejadores XAML y referencias a controles validados.")
 
+          dialog_visual_contract = (
+              "ApplyDialogButtonTemplate(install",
+              "ApplyDialogButtonTemplate(cancel",
+              "ApplyDialogButtonTemplate(close",
+              "ApplyDialogButtonTemplate(option, new CornerRadius(7)",
+              "ApplyDialogButtonTemplate(loginButton, new CornerRadius(6)",
+              "ReferenceEquals(SettingsPage.GetVisualRoot(), this)",
+              "GalleryEmptyPanel.IsVisible",
+          )
+          missing_dialog_visual_contract = [
+              token for token in dialog_visual_contract if token not in code
+          ]
+          if missing_dialog_visual_contract:
+              print("Los diálogos y Ajustes deben conservar las plantillas visuales integradas de Main:")
+              print("\\n".join(f"  - {token}" for token in missing_dialog_visual_contract))
+              sys.exit(1)
+          if 'Watermark = "Código de instalación"' in code:
+              print("El diálogo de modpack no debe mostrar un placeholder que no existe en Main.")
+              sys.exit(1)
+          if 'CaretBrush="Transparent"' not in xaml:
+              print("La consola debe ocultar el cursor de texto como la consola WPF.")
+              sys.exit(1)
+
           # El fondo personalizado de una instancia de WPF debe conservar su equivalente en Avalonia:
           # caché por ID, protección frente a selecciones obsoletas, overlay y restauración del panel.
           instance_background_contract = (
