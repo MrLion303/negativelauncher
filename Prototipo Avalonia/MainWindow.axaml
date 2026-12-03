@@ -1024,7 +1024,7 @@
               <TextBlock Text="Entrar como no premium" Foreground="White" FontSize="14" FontWeight="SemiBold"/>
               <TextBlock Text="Elige el nombre que aparecerá en el juego." Foreground="#AEB9C2" FontSize="11" TextWrapping="Wrap" Margin="0,7,0,12"/>
               <TextBlock Text="NOMBRE DE USUARIO" Foreground="#AEB9C2" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,6"/>
-              <TextBox x:Name="OfflineUsernameBox" Watermark="Nombre (3–16 caracteres)" MaxLength="16" Height="40" Padding="10,8"/>
+              <TextBox x:Name="OfflineUsernameBox" MaxLength="16" Height="40" Padding="10,8" Background="#0D1116" Foreground="White" BorderBrush="#46515C" BorderThickness="1" FontSize="13" CaretBrush="#6AD8E8"/>
               <Button x:Name="LoginOfflineButton" Content="Entrar" Click="LoginOfflineButton_Click" Height="44" Background="#202A33" Foreground="White" Margin="0,12,0,0"/>
               <Button x:Name="BackToLoginOptionsButton" Content="Volver a las opciones de cuenta" Click="BackToLoginOptionsButton_Click" Height="38" Background="#242B32" Foreground="White" Margin="0,8,0,0"/>
             </StackPanel>
