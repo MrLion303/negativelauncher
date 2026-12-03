@@ -944,6 +944,10 @@ jobs:
               print("\\n".join(f"  - {token}" for token in missing_combo_tokens))
               sys.exit(1)
 
+          if 'Panel.ZIndex="20"' not in reference_xaml_text or 'x:Name="UpdateAvailableBorder" ZIndex="20"' not in port_xaml_text:
+              print("El aviso de actualización debe conservar la misma capa que Main.")
+              sys.exit(1)
+
           scrollbar_visual_tokens = (
               'Width" Value="13"',
               'Height" Value="13"',
