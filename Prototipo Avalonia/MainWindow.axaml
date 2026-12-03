@@ -237,7 +237,6 @@
       </Setter>
     </Style>
     <Style Selector="ScrollBar:horizontal">
-      <Setter Property="Width" Value="Auto"/>
       <Setter Property="Height" Value="13"/>
       <Setter Property="Background" Value="#10161C"/>
       <Setter Property="Template">
@@ -423,15 +422,15 @@
                    Orientation="{TemplateBinding Orientation}"
                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
                    VerticalAlignment="Center">
-              <Track.DecreaseRepeatButton>
+              <Track.DecreaseButton>
                 <RepeatButton Classes="settings-slider-decrease" Height="5"/>
-              </Track.DecreaseRepeatButton>
+              </Track.DecreaseButton>
               <Track.Thumb>
                 <Thumb Classes="settings-slider-thumb"/>
               </Track.Thumb>
-              <Track.IncreaseRepeatButton>
+              <Track.IncreaseButton>
                 <RepeatButton Classes="settings-slider-increase" Height="5"/>
-              </Track.IncreaseRepeatButton>
+              </Track.IncreaseButton>
             </Track>
           </Grid>
         </ControlTemplate>
