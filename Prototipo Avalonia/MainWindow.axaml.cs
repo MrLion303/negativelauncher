@@ -5820,7 +5820,8 @@ public partial class MainWindow : Window
             Foreground = Avalonia.Media.Brushes.White,
             BorderThickness = new Avalonia.Thickness(0),
             Padding = new Avalonia.Thickness(20, 0),
-            FontWeight = Avalonia.Media.FontWeight.SemiBold
+            FontWeight = Avalonia.Media.FontWeight.SemiBold,
+            Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand)
         };
         ApplyDialogButtonTemplate(install, new CornerRadius(6), Avalonia.Layout.HorizontalAlignment.Center);
         var cancel = new Button
@@ -5833,7 +5834,8 @@ public partial class MainWindow : Window
             Foreground = Avalonia.Media.Brushes.White,
             BorderThickness = new Avalonia.Thickness(0),
             Padding = new Avalonia.Thickness(20, 0),
-            FontWeight = Avalonia.Media.FontWeight.SemiBold
+            FontWeight = Avalonia.Media.FontWeight.SemiBold,
+            Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand)
         };
         ApplyDialogButtonTemplate(cancel, new CornerRadius(6), Avalonia.Layout.HorizontalAlignment.Center);
 
@@ -5892,7 +5894,8 @@ public partial class MainWindow : Window
             Background = Avalonia.Media.Brushes.Transparent,
             Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#CCCCCC")),
             BorderThickness = new Avalonia.Thickness(0),
-            FontSize = 18
+            FontSize = 18,
+            Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand)
         };
         ApplyDialogButtonTemplate(close, new CornerRadius(0), Avalonia.Layout.HorizontalAlignment.Center);
         close.Click += (_, _) => dialog.Close(null);
