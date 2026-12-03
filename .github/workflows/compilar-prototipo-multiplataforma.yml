@@ -58,9 +58,15 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
+          import subprocess
           import sys
 
           project = Path("Prototipo Avalonia")
+          reference_main_window_xaml = subprocess.check_output(
+              ["git", "show", "origin/main:Negative Client/Negative Client/MainWindow.xaml"],
+              text=True,
+              encoding="utf-8-sig",
+          )
           xaml = "\n".join(path.read_text(encoding="utf-8") for path in project.rglob("*.axaml"))
           code = "\n".join(path.read_text(encoding="utf-8") for path in project.rglob("*.cs"))
           event_names = ("Click", "PointerReleased", "PointerPressed", "TextChanged", "IsCheckedChanged", "SelectionChanged", "KeyDown", "DoubleTapped", "LostFocus", "PropertyChanged", "Opened", "Closed", "ValueChanged", "ScrollChanged", "PointerEntered", "PointerExited", "Tapped")
@@ -112,9 +118,7 @@ jobs:
           # Nombres equivalentes de controles funcionales entre la referencia WPF
           # y Avalonia. Las diferencias de nomenclatura quedan explícitas en vez
           # de perderse silenciosamente durante la migración.
-          reference_xaml = Path(
-              "Negative Client/Negative Client/MainWindow.xaml"
-          ).read_text(encoding="utf-8-sig")
+          reference_xaml = reference_main_window_xaml
           reference_control_names = set(re.findall(r'x:Name="([^"]+)"', reference_xaml))
           parity_control_map = {
               "HomeButton": "HomeNav",
@@ -127,7 +131,7 @@ jobs:
               "GallerySortComboBox": "GallerySortFilter",
               "GalleryStatusText": "GalleryCountText",
               "GalleryItemsControl": "GalleryImagesPanel",
-              "GalleryEmptyPanel": "GalleryEmpty",
+              "GalleryEmptyPanel": "GalleryEmptyPanel",
               "GalleryViewerTitleText": "GalleryViewerTitle",
               "GalleryViewerInfoText": "GalleryViewerDetails",
               "AccountQuickButton": "QuickAccountButton",
@@ -652,13 +656,7 @@ jobs:
           # Evita que el port se desvíe de las dimensiones y colores base de la
           # ventana WPF que sirven como referencia visual para Linux.
           import xml.etree.ElementTree as ET
-          import subprocess
 
-          reference_main_window_xaml = subprocess.check_output(
-              ["git", "show", "origin/main:Negative Client/Negative Client/MainWindow.xaml"],
-              text=True,
-              encoding="utf-8-sig",
-          )
           reference_window = ET.fromstring(reference_main_window_xaml)
           port_window = ET.parse(project / "MainWindow.axaml").getroot()
           visual_contract = (
@@ -859,7 +857,7 @@ jobs:
               'x:Name="RamSlider" Classes="settings-slider"',
               'Thumb.settings-slider-thumb',
               'ThumbBody" Width="14" Height="14"',
-              'x:Name="OfflineUsernameInput" Watermark="Nombre de Minecraft (3–16 caracteres)" Height="34" MaxLength="16"',
+              'x:Name="OfflineUsernameInput" Height="34" MaxLength="16" ToolTip.Tip="3 a 16 caracteres: letras, números y guion bajo"',
               'Text="Elige cómo quieres identificarte al iniciar Minecraft."',
               'x:Name="OfflineSkinSlimRadioButton" Content="Delgada (Slim)" GroupName="OfflineSkinModel" Margin="18,0,0,0"',
               'x:Name="CleanupModpackCacheButton" Classes="settings-action" Content="LIMPIAR CACHÉ DE MODPACKS" Width="225" Height="36"',
@@ -898,6 +896,66 @@ jobs:
                   print(f"  - {reference_token}")
                   sys.exit(1)
           print("Correcto: ancho, espaciado, tipografía, cuenta local, mantenimiento e indicador de pestañas alineados con Main.")
+
+          if "Watermark" in port_named_controls["OfflineUsernameInput"].attrib:
+              print("El campo de perfil local no debe mostrar un placeholder que no existe en Main.")
+              sys.exit(1)
+          if "PlaceholderText" in port_named_controls["DeveloperVersionComboBox"].attrib:
+              print("El selector de versiones no debe mostrar un placeholder que no existe en Main.")
+              sys.exit(1)
+
+          combo_visual_tokens = (
+              'Padding" Value="10,0,38,0"',
+              'Background" Value="#1A2129"',
+              'BorderBrush" Value="#33404D"',
+              'Background="#202932"',
+              'Fill="#C6D0D9"',
+              'Background="#171E25"',
+              'BorderBrush="#3A4957"',
+              'Background="#26323D"',
+              'Background="#31414E"',
+          )
+          missing_combo_tokens = [token for token in combo_visual_tokens if token not in port_xaml_text]
+          if missing_combo_tokens:
+              print("Los desplegables de Avalonia deben conservar el estilo ThemedComboBox de Main:")
+              print("\\n".join(f"  - {token}" for token in missing_combo_tokens))
+              sys.exit(1)
+
+          scrollbar_visual_tokens = (
+              'Width" Value="13"',
+              'Height" Value="13"',
+              'Background" Value="#10161C"',
+              'Background" Value="#465563"',
+              'Background" Value="#5B6C7B"',
+              'Background" Value="#58D0E3"',
+              'AllowAutoHide" Value="False"',
+              'Name="PART_Track"',
+              'Name="PART_PageUpButton"',
+              'Name="PART_PageDownButton"',
+          )
+          missing_scrollbar_tokens = [token for token in scrollbar_visual_tokens if token not in port_xaml_text]
+          if missing_scrollbar_tokens:
+              print("Las barras de desplazamiento deben conservar el tema oscuro de Main:")
+              print("\\n".join(f"  - {token}" for token in missing_scrollbar_tokens))
+              sys.exit(1)
+
+          for token in (
+              'Height" Value="58"',
+              'Button.operation-button:pointerover',
+              'Opacity" Value="0.88"',
+              'Opacity" Value="0.72"',
+              'Opacity" Value="0.45"',
+              'Classes="operation-button operation-stop"',
+              'Classes="operation-button operation-pause"',
+              'CheckBox.developer-filter',
+              'Width="16" Height="16"',
+              'Background="#1D252D"',
+              'Stroke="#7BE7F6"',
+          ):
+              if token not in port_xaml_text:
+                  print("Los botones de operación y filtros del modo desarrollador deben coincidir con Main.")
+                  print(f"  - {token}")
+                  sys.exit(1)
 
           # El instalador y el limpiador deben compartir un bloqueo para que
           # mantenimiento no elimine un archivo ZIP mientras se descarga o extrae.
