@@ -5363,6 +5363,7 @@ public partial class MainWindow : Window
         {
             Height = 36,
             Padding = new Avalonia.Thickness(9, 6),
+            FontSize = 12,
             Background = new SolidColorBrush(Color.Parse("#1C232A")),
             Foreground = Brushes.White,
             BorderBrush = new SolidColorBrush(Color.Parse("#35414B")),
@@ -5372,6 +5373,7 @@ public partial class MainWindow : Window
         {
             Height = 36,
             Padding = new Avalonia.Thickness(9, 6),
+            FontSize = 12,
             PasswordChar = '●',
             Background = new SolidColorBrush(Color.Parse("#1C232A")),
             Foreground = Brushes.White,
@@ -5426,6 +5428,7 @@ public partial class MainWindow : Window
         {
             Content = "ENTRAR",
             Height = 38,
+            FontSize = 12,
             Margin = new Avalonia.Thickness(0, 22, 0, 0),
             Background = new SolidColorBrush(Color.Parse("#287A8D")),
             Foreground = Brushes.White,
@@ -5816,6 +5819,7 @@ public partial class MainWindow : Window
             Content = "INSTALAR",
             Width = 105,
             Height = 38,
+            FontSize = 12,
             Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#38899A")),
             Foreground = Avalonia.Media.Brushes.White,
             BorderThickness = new Avalonia.Thickness(0),
@@ -5829,6 +5833,7 @@ public partial class MainWindow : Window
             Content = "CANCELAR",
             Width = 105,
             Height = 38,
+            FontSize = 12,
             Margin = new Avalonia.Thickness(0, 0, 10, 0),
             Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#252C34")),
             Foreground = Avalonia.Media.Brushes.White,
