@@ -834,34 +834,56 @@ namespace Negative_Client.Services
         }
 
 
+        public void ClearPendingDownload(
+            ModpackManifest manifest)
+        {
+            PackageCacheAccessLock.Wait();
+            try
+            {
+                DeletePendingDownloadFile(manifest);
+            }
+            finally
+            {
+                PackageCacheAccessLock.Release();
+            }
+        }
+
+
         public async Task ClearPendingDownloadAsync(
             ModpackManifest manifest)
         {
             await PackageCacheAccessLock.WaitAsync();
             try
             {
-                string partialPath =
-                    GetPackageCachePath(
-                        manifest) +
-                    ".part";
-
-
-                try
-                {
-                    if (File.Exists(
-                            partialPath))
-                    {
-                        File.Delete(
-                            partialPath);
-                    }
-                }
-                catch
-                {
-                }
+                DeletePendingDownloadFile(manifest);
             }
             finally
             {
                 PackageCacheAccessLock.Release();
+            }
+        }
+
+
+        private static void DeletePendingDownloadFile(
+            ModpackManifest manifest)
+        {
+            string partialPath =
+                GetPackageCachePath(
+                    manifest) +
+                ".part";
+
+
+            try
+            {
+                if (File.Exists(
+                        partialPath))
+                {
+                    File.Delete(
+                        partialPath);
+                }
+            }
+            catch
+            {
             }
         }
 
