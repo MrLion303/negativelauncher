@@ -1055,7 +1055,7 @@
                           <TextBlock Text="Perfil local de Minecraft" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
                           <TextBlock Text="El nombre se comprobará con los servicios públicos de Minecraft. Si ya pertenece a un perfil registrado, Negative Client no permitirá usarlo." Foreground="#78838E" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
                           <TextBlock Text="Nombre de Minecraft" Foreground="#DCE0E4" FontSize="13" FontWeight="SemiBold" Margin="0,18,0,6"/>
-                          <TextBox x:Name="OfflineUsernameInput" Watermark="Nombre de Minecraft (3–16 caracteres)" Height="34" MaxLength="16" ToolTip.Tip="3 a 16 caracteres: letras, números y guion bajo" TextChanged="OfflineUsernameInput_TextChanged"/>
+                          <TextBox x:Name="OfflineUsernameInput" Height="34" MaxLength="16" ToolTip.Tip="3 a 16 caracteres: letras, números y guion bajo" TextChanged="OfflineUsernameInput_TextChanged"/>
                           <TextBlock x:Name="OfflineNameStatusText" Text="Usa de 3 a 16 caracteres: letras, números y guion bajo." Foreground="#78838E" FontSize="11" Margin="2,6,0,0" TextWrapping="Wrap"/>
                           <Separator Margin="0,18" Background="#303841"/>
                           <TextBlock Text="Skin local" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
