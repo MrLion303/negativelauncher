@@ -44,6 +44,20 @@
     <Style Selector="Button.window-control:pressed">
       <Setter Property="Background" Value="Transparent"/>
     </Style>
+    <Style Selector="Button.quick-menu-button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Padding" Value="8"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="CornerRadius" Value="0"/>
+    </Style>
+    <Style Selector="Button.quick-menu-button:pointerover">
+      <Setter Property="Background" Value="#2B333C"/>
+    </Style>
     <Style Selector="TextBox">
       <Setter Property="Height" Value="34"/>
       <Setter Property="Padding" Value="8,6"/>
@@ -332,7 +346,7 @@
                   <StackPanel>
                     <StackPanel x:Name="QuickAccountsListPanel"/>
                     <Border Height="1" Background="#343D46" Margin="4,6,4,6"/>
-                    <Button x:Name="QuickAddAccountButton" Content="+  Añadir otra cuenta" Click="QuickAddAccountButton_Click" HorizontalAlignment="Stretch" Padding="8"/>
+                    <Button x:Name="QuickAddAccountButton" Classes="quick-menu-button" Content="+  Añadir otra cuenta" Click="QuickAddAccountButton_Click" HorizontalAlignment="Stretch" Padding="8"/>
                   </StackPanel>
                 </Border>
               </Popup>
@@ -763,8 +777,8 @@
           <StackPanel x:Name="DeveloperPage" IsVisible="False"/>
           </Grid>
         <StackPanel x:Name="GlobalCountdownHost" ZIndex="10000" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="18,18,0,0" MaxWidth="1040" IsVisible="False" IsHitTestVisible="False"/>
-        <Border x:Name="UpdateAvailableBorder" ZIndex="10001" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,120,20,0" Padding="14,9" Background="#B8860B" BorderBrush="#E6B84C" BorderThickness="1" CornerRadius="7" IsVisible="False" PointerReleased="UpdateAvailable_Click" ToolTip.Tip="Descargar la versión más reciente">
-          <TextBlock x:Name="UpdateAvailableText" Text="Hay una actualización del cliente disponible!" Foreground="#FFF4CC" FontSize="12" FontWeight="SemiBold"/>
+        <Border x:Name="UpdateAvailableBorder" ZIndex="10001" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,120,20,0" Padding="14,9" Background="#B8860B" BorderBrush="#E6B84C" BorderThickness="1" CornerRadius="7" IsVisible="False" PointerReleased="UpdateAvailable_Click" ToolTip.Tip="Haz clic para instalar la actualización" Cursor="Hand">
+          <TextBlock x:Name="UpdateAvailableText" Text="Hay una actualización del cliente disponible. Haz clic para instalarla." Foreground="#FFF4CC" FontSize="12" FontWeight="SemiBold"/>
         </Border>
       </Grid>
     </Grid>
