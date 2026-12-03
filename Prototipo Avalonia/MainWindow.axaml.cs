@@ -82,6 +82,7 @@ public partial class MainWindow : Window
     private string _latestReleaseVersion = string.Empty;
     private bool _updatePromptShown;
     private bool _updateOperationRunning;
+    private bool _allowCloseForUpdate;
     private readonly MacLauncherUpdateService _macLauncherUpdateService = new();
     private readonly List<(string Id, string Type)> _developerVersions = new();
     private bool _developerModeEnabled;
@@ -528,7 +529,17 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Closing(object? sender, WindowClosingEventArgs e)
     {
-        if (_allowCloseAfterSettingsSave || !_settingsHaveUnsavedChanges)
+        if (_allowCloseForUpdate || _allowCloseAfterSettingsSave)
+            return;
+
+        if (_updateOperationRunning)
+        {
+            e.Cancel = true;
+            HeaderStatus.Text = "La actualización está en curso. No cierres Negative Client hasta que termine.";
+            return;
+        }
+
+        if (!_settingsHaveUnsavedChanges)
             return;
 
         e.Cancel = true;
@@ -880,6 +891,7 @@ public partial class MainWindow : Window
 
             // El proceso auxiliar ya está esperando al cierre de este proceso.
             progressWindow.Close();
+            _allowCloseForUpdate = true;
             Close();
         }
         catch (Exception ex)
@@ -888,6 +900,7 @@ public partial class MainWindow : Window
             if (progressWindow?.IsVisible == true)
                 progressWindow.Close();
 
+            _allowCloseForUpdate = false;
             UpdateAvailableBorder.IsEnabled = true;
             _updateOperationRunning = false;
             await ShowInformationAsync(
