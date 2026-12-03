@@ -827,12 +827,28 @@ public partial class MainWindow
                 }
             }
 
+            Button[] consoleWindowButtons = consoleWindow.GetVisualDescendants()
+                .OfType<Button>()
+                .Where(button => button.Classes.Contains("console-window-control"))
+                .ToArray();
+            Button? consoleCloseButton = consoleWindowButtons
+                .FirstOrDefault(button => button.Content?.ToString() == "×");
+            Button? consoleMinimizeButton = consoleWindowButtons
+                .FirstOrDefault(button => button.Content is Border glyph &&
+                    Math.Abs(glyph.Width - 11) < 0.1 &&
+                    Math.Abs(glyph.Height - 2) < 0.1);
+
             RequireUiSmokeCondition(
                 consoleText is not null &&
                 consoleStatus is not null &&
                 clearConsoleButton is not null &&
                 consoleText.IsReadOnly,
                 "la consola de proceso es de solo lectura y expone la acción para limpiar");
+            RequireUiSmokeCondition(
+                consoleWindowButtons.Length == 2 &&
+                consoleCloseButton is not null &&
+                consoleMinimizeButton is not null,
+                "la barra de la consola conserva los dos controles compactos y el trazo de minimizar de Main");
 
             await WaitForUiSmokeConditionAsync(
                 () => consoleText!.Text?.Contains("UI_SMOKE_STDOUT_MARKER", StringComparison.Ordinal) == true &&
