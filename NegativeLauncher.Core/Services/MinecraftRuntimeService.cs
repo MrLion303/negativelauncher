@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -386,7 +387,8 @@ public sealed class MinecraftRuntimeService
     public Task<Process> LaunchOfflineAsync(
         InstalledInstance instance,
         LauncherPreferences preferences,
-        OfflineAccountProfile profile)
+        OfflineAccountProfile profile,
+        IProgress<string>? status = null)
     {
         ArgumentNullException.ThrowIfNull(profile);
         if (string.IsNullOrWhiteSpace(profile.Username))
@@ -395,13 +397,15 @@ public sealed class MinecraftRuntimeService
         return LaunchAsync(
             instance,
             preferences,
-            MSession.CreateOfflineSession(profile.Username.Trim()));
+            MSession.CreateOfflineSession(profile.Username.Trim()),
+            status);
     }
 
     public async Task<Process> LaunchAsync(
         InstalledInstance instance,
         LauncherPreferences preferences,
-        MSession session)
+        MSession session,
+        IProgress<string>? status = null)
     {
         ArgumentNullException.ThrowIfNull(instance);
         ArgumentNullException.ThrowIfNull(preferences);
@@ -431,14 +435,34 @@ public sealed class MinecraftRuntimeService
             launchOptions.JavaPath = customJavaPath;
         }
 
+        var extraJvmArguments = new List<MArgument>();
+
         if (preferences.EnableCustomJavaArguments &&
             !string.IsNullOrWhiteSpace(preferences.CustomJavaArguments))
         {
-            launchOptions.ExtraJvmArguments = new[]
-            {
-                MArgument.FromCommandLine(preferences.CustomJavaArguments)
-            };
+            extraJvmArguments.Add(
+                MArgument.FromCommandLine(preferences.CustomJavaArguments));
         }
+
+        // Conservar la protección preventiva de Minecraft2Shell en el flujo multiplataforma.
+        // El servicio solo descarga el agente si la versión instalada no puede verificarse como segura.
+        var minecraft2ShellProtection = new Minecraft2ShellProtectionService();
+        string? protectionAgentPath = await minecraft2ShellProtection.EnsureAgentIfRequiredAsync(
+            instance,
+            status);
+
+        if (!string.IsNullOrWhiteSpace(protectionAgentPath))
+        {
+            extraJvmArguments.Add(
+                MArgument.FromCommandLine($"-javaagent:\"{protectionAgentPath}\""));
+            extraJvmArguments.Add(
+                MArgument.FromCommandLine("-Dm2sfix.policy=safe"));
+            extraJvmArguments.Add(
+                MArgument.FromCommandLine("-Dm2sfix.images=safe"));
+        }
+
+        if (extraJvmArguments.Count > 0)
+            launchOptions.ExtraJvmArguments = extraJvmArguments.ToArray();
 
         Process process = await launcher.BuildProcessAsync(instance.LaunchVersionName, launchOptions);
         process.StartInfo.WorkingDirectory = instanceDirectory;
