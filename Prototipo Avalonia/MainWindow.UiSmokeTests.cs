@@ -675,6 +675,17 @@ public partial class MainWindow
                 "el contenido de Configuración está integrado en la ventana principal");
             await CaptureDesktopUiSmokeScreenshotAsync(this, "settings.png");
 
+            RequireUiSmokeCondition(
+                CleanupModpackCacheButton.IsVisible &&
+                CleanupModpackCacheButton.Content?.ToString() == "LIMPIAR CACHÉ DE MODPACKS",
+                "Mantenimiento muestra la acción de limpiar la caché de modpacks como en Main");
+            RequireUiSmokeCondition(
+                OfflineSkinWideRadioButton is not null &&
+                OfflineSkinSlimRadioButton is not null &&
+                OfflineNameStatusText is not null &&
+                SaveOfflineProfileButton is not null,
+                "el perfil no premium conserva los controles de modelo Wide/Slim, validación y guardado");
+
             bool originalAutomaticJava = AutomaticJavaInput.IsChecked == true;
             bool originalCustomArguments = EnableCustomJavaArgumentsInput.IsChecked == true;
             double originalRamValue = RamSlider.Value;
