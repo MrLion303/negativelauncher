@@ -11,6 +11,12 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        if (args.Length > 0 && string.Equals(args[0], "--playtime-monitor", StringComparison.Ordinal))
+        {
+            PlaytimeService.RunMonitorAsync(args).GetAwaiter().GetResult();
+            return;
+        }
+
         LauncherDiagnostics.Initialize();
         LauncherDiagnostics.WriteInfo(
             $"Inicio de Negative Launcher {typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "desconocido"}; " +
