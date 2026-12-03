@@ -239,6 +239,40 @@
       <Setter Property="Background" Value="#1C2229"/>
       <Setter Property="BorderBrush" Value="#91E7F5"/>
     </Style>
+    <Style Selector="Button.settings-tab">
+      <Setter Property="Height" Value="42"/>
+      <Setter Property="Padding" Value="18,0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#8D99A5"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="CornerRadius" Value="6,6,0,0"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid>
+            <Border Name="Body" Background="{TemplateBinding Background}" CornerRadius="6,6,0,0">
+              <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <Border Name="Indicator" Height="2" Background="#58D0E3" VerticalAlignment="Bottom" IsVisible="False"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.settings-tab:pointerover">
+      <Setter Property="Foreground" Value="#E9F2F5"/>
+    </Style>
+    <Style Selector="Button.settings-tab.selected">
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="Button.settings-tab.selected /template/ Border#Body">
+      <Setter Property="Background" Value="#171D24"/>
+    </Style>
+    <Style Selector="Button.settings-tab.selected /template/ Border#Indicator">
+      <Setter Property="IsVisible" Value="True"/>
+    </Style>
   </Window.Styles>
   <Window.Resources>
     <ResourceDictionary>
@@ -559,14 +593,14 @@
           </Grid>
 
           <Grid x:Name="SettingsPage" IsVisible="False" Background="#0A0D11">
-            <Grid RowDefinitions="36,42,*">
+            <Grid RowDefinitions="40,42,*">
               <Border Grid.Row="0" Background="#10151B">
                 <TextBlock Text="Ajustes de Negative Client" Foreground="White" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="28,0,0,0"/>
               </Border>
               <Border Grid.Row="1" Background="#10151B" BorderBrush="#252A30" BorderThickness="0,0,0,1">
                 <StackPanel Orientation="Horizontal" Spacing="0" Margin="28,0,0,0">
-                  <Button x:Name="SettingsConfigurationTabButton" Content="CONFIGURACIÓN" Height="42" Background="Transparent" Foreground="#5CD7EA" BorderThickness="0,0,0,2" BorderBrush="#5CD7EA" CornerRadius="0" Padding="0,12" Click="SettingsConfigurationTab_Click"/>
-                  <Button x:Name="SettingsAccountsTabButton" Content="CUENTAS" Height="42" Background="Transparent" Foreground="#8D99A5" BorderThickness="0" CornerRadius="0" Padding="0,12" Margin="32,0,0,0" Click="SettingsAccountsTab_Click"/>
+                  <Button x:Name="SettingsConfigurationTabButton" Classes="settings-tab selected" Content="CONFIGURACIÓN" Click="SettingsConfigurationTab_Click"/>
+                  <Button x:Name="SettingsAccountsTabButton" Classes="settings-tab" Content="CUENTAS" Margin="32,0,0,0" Click="SettingsAccountsTab_Click"/>
                 </StackPanel>
               </Border>
               <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -675,7 +709,7 @@
                       </Border>
                     </StackPanel>
                     </StackPanel>
-                    <StackPanel x:Name="ConfigurationTabContent" Spacing="0" IsVisible="False" MaxWidth="604" HorizontalAlignment="Center">
+                    <StackPanel x:Name="ConfigurationTabContent" Spacing="0" IsVisible="False" MaxWidth="820" HorizontalAlignment="Center">
                     <TextBlock Text="MINECRAFT" Foreground="#7D8792" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,8"/>
                     <Border Background="#151A20" BorderBrush="#292F36" BorderThickness="1" CornerRadius="8" Padding="18">
                       <StackPanel x:Name="NormalSettingsPanel" IsVisible="True" Spacing="0">
