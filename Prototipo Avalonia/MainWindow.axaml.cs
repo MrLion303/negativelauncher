@@ -10,6 +10,8 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Media;
 using Avalonia.VisualTree;
@@ -25,6 +27,37 @@ namespace NegativeLauncher.AvaloniaPrototype;
 
 public partial class MainWindow : Window
 {
+    private static void ApplyDialogButtonTemplate(
+        Button button,
+        CornerRadius cornerRadius,
+        Avalonia.Layout.HorizontalAlignment contentAlignment,
+        bool usePadding = false)
+    {
+        button.Template = new FuncControlTemplate((control, _) =>
+        {
+            var target = (Button)control;
+            var presenter = new ContentPresenter
+            {
+                Content = target.Content,
+                ContentTemplate = target.ContentTemplate,
+                Foreground = target.Foreground,
+                FontSize = target.FontSize,
+                FontWeight = target.FontWeight,
+                FontFamily = target.FontFamily,
+                HorizontalAlignment = contentAlignment,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                Margin = usePadding ? target.Padding : new Thickness(0)
+            };
+
+            return new Border
+            {
+                Background = target.Background,
+                CornerRadius = cornerRadius,
+                Child = presenter
+            };
+        });
+    }
+
     private readonly LauncherPreferencesService _preferencesService = new();
     private readonly LauncherStateService _launcherStateService = new();
     private readonly InstanceService _instanceService = new();
@@ -4613,8 +4646,10 @@ public partial class MainWindow : Window
                 BorderThickness = new Avalonia.Thickness(0),
                 FontSize = 12,
                 FontWeight = Avalonia.Media.FontWeight.SemiBold,
-                CornerRadius = new Avalonia.CornerRadius(7)
+                CornerRadius = new Avalonia.CornerRadius(7),
+                Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand)
             };
+            ApplyDialogButtonTemplate(option, new CornerRadius(7), Avalonia.Layout.HorizontalAlignment.Left, usePadding: true);
             option.Click += (_, _) => dialog.Close(action);
             return option;
         }
@@ -4678,7 +4713,8 @@ public partial class MainWindow : Window
             Background = Avalonia.Media.Brushes.Transparent,
             Foreground = Avalonia.Media.Brushes.White,
             BorderThickness = new Avalonia.Thickness(0),
-            FontSize = 18
+            FontSize = 18,
+            Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand)
         };
         close.Click += (_, _) => dialog.Close(null);
         Grid.SetColumn(close, 1);
@@ -5379,7 +5415,8 @@ public partial class MainWindow : Window
             Background = Brushes.Transparent,
             Foreground = Brushes.White,
             BorderThickness = new Avalonia.Thickness(0),
-            FontSize = 18
+            FontSize = 18,
+            Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand)
         };
         closeButton.Click += (_, _) => dialog.Close(false);
         Grid.SetColumn(closeButton, 1);
@@ -5393,8 +5430,10 @@ public partial class MainWindow : Window
             Background = new SolidColorBrush(Color.Parse("#287A8D")),
             Foreground = Brushes.White,
             BorderThickness = new Avalonia.Thickness(0),
-            FontWeight = Avalonia.Media.FontWeight.SemiBold
+            FontWeight = Avalonia.Media.FontWeight.SemiBold,
+            Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Hand)
         };
+        ApplyDialogButtonTemplate(loginButton, new CornerRadius(6), Avalonia.Layout.HorizontalAlignment.Center);
         loginButton.Click += (_, _) => TryLogin();
         usernameInput.KeyDown += (_, e) =>
         {
@@ -5752,7 +5791,6 @@ public partial class MainWindow : Window
             CaretBrush = Avalonia.Media.Brushes.White,
             FontSize = 16,
             MaxLength = 32,
-            Watermark = "Código de instalación"
         };
         codeInput.TextChanged += (_, _) =>
         {
@@ -5784,6 +5822,7 @@ public partial class MainWindow : Window
             Padding = new Avalonia.Thickness(20, 0),
             FontWeight = Avalonia.Media.FontWeight.SemiBold
         };
+        ApplyDialogButtonTemplate(install, new CornerRadius(6), Avalonia.Layout.HorizontalAlignment.Center);
         var cancel = new Button
         {
             Content = "CANCELAR",
@@ -5796,6 +5835,7 @@ public partial class MainWindow : Window
             Padding = new Avalonia.Thickness(20, 0),
             FontWeight = Avalonia.Media.FontWeight.SemiBold
         };
+        ApplyDialogButtonTemplate(cancel, new CornerRadius(6), Avalonia.Layout.HorizontalAlignment.Center);
 
         void TryAccept()
         {
@@ -5854,6 +5894,7 @@ public partial class MainWindow : Window
             BorderThickness = new Avalonia.Thickness(0),
             FontSize = 18
         };
+        ApplyDialogButtonTemplate(close, new CornerRadius(0), Avalonia.Layout.HorizontalAlignment.Center);
         close.Click += (_, _) => dialog.Close(null);
         Grid.SetColumn(close, 1);
         titleBar.Children.Add(close);
