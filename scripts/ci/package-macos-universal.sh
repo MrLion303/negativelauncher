@@ -16,6 +16,12 @@ for RID in osx-x64 osx-arm64; do
   test -x "$PUBLISH_ROOT/$RID/NegativeLauncher.AvaloniaPrototype"
 done
 
+APP_VERSION="$(sed -n 's/^[[:space:]]*<Version>\(.*\)<\/Version>[[:space:]]*$/\1/p' "Prototipo Avalonia/NegativeLauncher.AvaloniaPrototype.csproj" | head -n 1)"
+if [[ "$APP_VERSION" != "1.0.2" ]]; then
+  echo "Se esperaba compilar Negative Launcher 1.0.2, pero el proyecto indica '$APP_VERSION'." >&2
+  exit 1
+fi
+
 APP_ROOT="./publicacion/NegativeLauncher-macos-universal.app"
 CONTENTS="$APP_ROOT/Contents"
 MACOS_DIR="$CONTENTS/MacOS"
@@ -47,7 +53,7 @@ sips -s format png -z 512 512 "$ICON_SOURCE" --out "$ICONSET/icon_512x512.png" >
 sips -s format png -z 1024 1024 "$ICON_SOURCE" --out "$ICONSET/icon_512x512@2x.png" >/dev/null
 iconutil --convert icns "$ICONSET" --output "$RESOURCES_DIR/NegativeLauncher.icns"
 
-cat > "$CONTENTS/Info.plist" <<'PLIST'
+cat > "$CONTENTS/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -65,9 +71,9 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
-  <string>0.1.1</string>
+  <string>${APP_VERSION}</string>
   <key>CFBundleVersion</key>
-  <string>0.1.1</string>
+  <string>${APP_VERSION}</string>
   <key>LSMinimumSystemVersion</key>
   <string>12.0</string>
   <key>LSApplicationCategoryType</key>
@@ -79,6 +85,13 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
 PLIST
 
 plutil -lint "$CONTENTS/Info.plist"
+for KEY in CFBundleShortVersionString CFBundleVersion; do
+  VALUE="$(/usr/libexec/PlistBuddy -c "Print :$KEY" "$CONTENTS/Info.plist")"
+  if [[ "$VALUE" != "$APP_VERSION" ]]; then
+    echo "$KEY debe ser $APP_VERSION, pero se generó '$VALUE'." >&2
+    exit 1
+  fi
+done
 codesign --force --deep --sign - "$APP_ROOT"
 codesign --verify --deep --strict "$APP_ROOT"
 ditto -c -k --sequesterRsrc --keepParent \
