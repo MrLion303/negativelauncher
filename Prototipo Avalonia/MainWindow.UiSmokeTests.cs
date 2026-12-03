@@ -733,6 +733,15 @@ public partial class MainWindow
                 RamValueText.Text == $"{(int)Math.Round(originalRamValue)} MB",
                 "la prueba restaura el estado original de Java, argumentos y RAM");
 
+            SettingsNav.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await WaitForUiSmokeConditionAsync(
+                () => !SettingsPage.IsVisible && HomePage.IsVisible,
+                TimeSpan.FromSeconds(15),
+                "cerrar Configuración al volver a pulsar el botón del engrane");
+            RequireUiSmokeCondition(
+                !SettingsPage.IsVisible && HomePage.IsVisible,
+                "el botón de Configuración alterna entre abrir y cerrar la página integrada");
+
             OpenPage("Inicio");
             RequireUiSmokeCondition(HomePage.IsVisible, "la navegación vuelve a Inicio al terminar la prueba");
             await RunDesktopConsoleSmokeChecksAsync();
