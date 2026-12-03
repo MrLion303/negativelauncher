@@ -213,6 +213,7 @@
       <Setter Property="Background" Value="#58D0E3"/>
     </Style>
     <Style Selector="ScrollBar:vertical">
+      <Setter Property="AllowAutoHide" Value="False"/>
       <Setter Property="Width" Value="13"/>
       <Setter Property="Background" Value="#10161C"/>
       <Setter Property="Template">
@@ -237,6 +238,7 @@
       </Setter>
     </Style>
     <Style Selector="ScrollBar:horizontal">
+      <Setter Property="AllowAutoHide" Value="False"/>
       <Setter Property="Height" Value="13"/>
       <Setter Property="Background" Value="#10161C"/>
       <Setter Property="Template">
