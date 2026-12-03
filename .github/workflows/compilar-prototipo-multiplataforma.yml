@@ -1277,7 +1277,7 @@ jobs:
           name: NegativeLauncher-macOS
           path: ./publicacion/NegativeLauncher-macos-universal.zip
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
 
   empaquetar-linux-universal:
     name: Crear paquete Linux universal
@@ -1302,7 +1302,7 @@ jobs:
           name: NegativeLauncher-Linux
           path: ./publicacion/NegativeLauncher-linux-universal.tar.gz
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
 
   validar-flujo-de-publicacion:
     name: Validar sintaxis del flujo de release
