@@ -649,28 +649,28 @@
                           <TextBlock Text="Skin local" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
                           <TextBlock Text="La skin se aplicará solo en tu cliente. Otros jugadores no recibirán esta skin desde tu perfil." Foreground="#78838E" FontSize="12" Margin="0,5,0,10" TextWrapping="Wrap"/>
                           <Grid ColumnDefinitions="104,*">
-                            <Border Width="96" Height="96" Background="#20262D" CornerRadius="6" Padding="4" VerticalAlignment="Top">
+                            <Border Width="96" Height="96" Background="#10151B" BorderBrush="#303841" BorderThickness="1" CornerRadius="7" ClipToBounds="True" HorizontalAlignment="Left" VerticalAlignment="Top">
                               <Grid>
-                                <TextBlock x:Name="OfflineSkinPreviewFallbackText" Text="SIN SKIN" Foreground="#8D99A5" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                <Image x:Name="OfflineSkinPreviewImage" Stretch="Uniform" IsVisible="False"/>
+                                <TextBlock x:Name="OfflineSkinPreviewFallbackText" Text="SIN SKIN" Foreground="#69747E" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Image x:Name="OfflineSkinPreviewImage" Stretch="UniformToFill" IsVisible="False" RenderOptions.BitmapInterpolationMode="None"/>
                               </Grid>
                             </Border>
                             <StackPanel Grid.Column="1" Margin="12,0,0,0">
-                              <TextBlock x:Name="OfflineSkinSelectionText" Text="Sin skin seleccionada" Foreground="#AEB9C2" FontSize="12" Margin="2,2,0,0"/>
+                              <TextBlock x:Name="OfflineSkinSelectionText" Text="Sin skin seleccionada" Foreground="#AAB4BE" FontSize="12" Margin="2,2,0,0"/>
                               <WrapPanel Margin="0,10,0,0">
-                                <Button x:Name="BrowseOfflineSkinButton" Content="ELEGIR SKIN" Width="110" Height="36" Click="BrowseOfflineSkin_Click" Margin="0,0,8,0"/>
-                                <Button x:Name="RemoveOfflineSkinButton" Content="QUITAR SKIN" Width="105" Height="36" Click="RemoveOfflineSkin_Click"/>
+                                <Button x:Name="BrowseOfflineSkinButton" Content="ELEGIR SKIN" Width="110" Height="36" Background="#355663" Click="BrowseOfflineSkin_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="RemoveOfflineSkinButton" Content="QUITAR SKIN" Width="105" Height="36" Background="#49373A" Click="RemoveOfflineSkin_Click"/>
                               </WrapPanel>
                             </StackPanel>
                           </Grid>
-                          <TextBlock Text="Modelo de brazos" Foreground="#DCE0E4" FontSize="13" FontWeight="SemiBold" Margin="0,14,0,6"/>
+                          <TextBlock Text="Modelo de brazos" Foreground="#C7D0D8" FontSize="12" FontWeight="SemiBold" Margin="0,14,0,6"/>
                           <WrapPanel>
                             <RadioButton x:Name="OfflineSkinWideRadioButton" Content="Normal (Wide)" GroupName="OfflineSkinModel" IsChecked="True" Margin="0,0,18,0"/>
                             <RadioButton x:Name="OfflineSkinSlimRadioButton" Content="Delgada (Slim)" GroupName="OfflineSkinModel"/>
                           </WrapPanel>
                           <TextBlock Text="Wide usa brazos normales; Slim usa brazos más delgados. PNG recomendado: 64×64." Foreground="#78838E" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
-                          <TextBlock x:Name="OfflineActionStatusText" IsVisible="False" TextWrapping="Wrap" Foreground="#9EA7B1" FontSize="11" Margin="2,14,0,0"/>
-                          <Button x:Name="SaveOfflineProfileButton" Content="GUARDAR PERFIL NO PREMIUM" Width="215" Height="40" Background="#355663" HorizontalAlignment="Left" Margin="0,16,0,0" Click="SaveOfflineProfile_Click"/>
+                          <TextBlock x:Name="OfflineActionStatusText" IsVisible="False" TextWrapping="Wrap" Foreground="#9EA7B1" FontSize="12" Margin="2,14,0,0"/>
+                          <Button x:Name="SaveOfflineProfileButton" Content="GUARDAR PERFIL NO PREMIUM" Width="215" Height="40" Background="#287A8D" HorizontalAlignment="Right" Margin="0,16,0,0" Click="SaveOfflineProfile_Click"/>
                         </StackPanel>
                       </Border>
                     </StackPanel>
