@@ -620,11 +620,12 @@ Esta tanda mejora la capacidad de probar y diagnosticar el port, pero no sustitu
 - [ ] Las comprobaciones de tokens y estructura no equivalen a una comparación de capturas píxel por píxel.
 
 
-## Tanda de prueba del botón real de Configuración (12 de octubre de 2026)
+## Tanda de prueba del botón real de Configuración (actualizada el 3 de diciembre de 2026)
 
 - [x] El smoke test abre Configuración pulsando el botón de navegación real, en lugar de invocar directamente el método interno.
-- [x] La prueba espera a que la ventana se cree y verifica el retorno del contenido al contenedor principal tras cerrarla.
-- [ ] El recorrido automatizado no sustituye la comprobación manual del movimiento, cierre y escalado de la ventana en distintos gestores de escritorio Linux.
+- [x] Ajustes se muestra como una página dentro de `MainWindow`; no se crea una ventana adicional.
+- [x] La prueba verifica que `SettingsPage.GetVisualRoot()` sea la ventana principal, para evitar que vuelva a separarse en otra ventana.
+- [ ] La revisión manual pendiente es comparar la composición, el desplazamiento y el escalado de Ajustes en macOS y Linux reales.
 
 
 ## Tanda de instalación desde el botón real (12 de octubre de 2026)
