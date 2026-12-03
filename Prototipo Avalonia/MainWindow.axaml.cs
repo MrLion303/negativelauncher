@@ -939,23 +939,21 @@ public partial class MainWindow : Window
         {
             try
             {
-                // Windows oculta el logo superior y centra el título usando columnas simétricas.
-                // Conservamos la imagen cargada para la capa de login, pero el marco principal no la muestra.
                 BrandLogo.Source = new Bitmap(logoPath);
-                BrandLogo.IsVisible = false;
+                BrandLogo.IsVisible = true;
                 BrandLogoFallback.IsVisible = false;
                 LoginBrandLogo.Source = new Bitmap(logoPath);
             }
             catch
             {
                 BrandLogo.IsVisible = false;
-                BrandLogoFallback.IsVisible = false;
+                BrandLogoFallback.IsVisible = true;
             }
         }
         else
         {
             BrandLogo.IsVisible = false;
-            BrandLogoFallback.IsVisible = false;
+            BrandLogoFallback.IsVisible = true;
         }
 
         string homeIconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "home_icon.png");
