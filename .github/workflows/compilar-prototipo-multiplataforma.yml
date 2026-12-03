@@ -758,7 +758,7 @@ jobs:
               ("LoginOptionsPanel", "LoginOptionsPanel", ("Background", "BorderBrush", "BorderThickness", "CornerRadius", "Padding")),
               ("ChooseOfflineLoginButton", "ChooseOfflineLoginButton", ("Height", "Background", "Content")),
               ("OfflineLoginPanel", "OfflineLoginPanel", ("Background", "BorderBrush", "BorderThickness", "CornerRadius", "Padding")),
-              ("OfflineUsernameBox", "OfflineUsernameBox", ("Height", "Padding", "MaxLength")),
+              ("OfflineUsernameBox", "OfflineUsernameBox", ("Height", "Padding", "MaxLength", "Background", "Foreground", "BorderBrush", "BorderThickness", "FontSize", "CaretBrush")),
               ("LoginMicrosoftButton", "LoginMicrosoftButton", ("Height", "Background")),
               ("LoginOfflineButton", "LoginOfflineButton", ("Height", "Background", "Margin", "Content")),
               ("BackToLoginOptionsButton", "BackToLoginOptionsButton", ("Height", "Background", "Margin", "Content")),
@@ -769,6 +769,9 @@ jobs:
               ("OperationActionPanel", "RuntimeGlobalOperationPanel", ("Width", "Height")),
               ("OperationStopButton", "RuntimeGlobalOperationStopButton", ("Content", "Background")),
               ("OperationPauseResumeButton", "RuntimeGlobalOperationPauseResumeButton", ("Content", "Background")),
+              ("UpdateAvailableBorder", "UpdateAvailableBorder", ("HorizontalAlignment", "VerticalAlignment", "Margin", "Padding", "Background", "BorderBrush", "BorderThickness", "CornerRadius", "Cursor")),
+              ("InstancePlaytimeText", "InstancePlaytimeText", ("HorizontalAlignment", "VerticalAlignment", "Margin", "Foreground", "FontSize", "FontWeight", "Text", "IsHitTestVisible")),
+              ("GalleryEmptyPanel", "GalleryEmptyPanel", ("HorizontalAlignment", "VerticalAlignment")),
           )
           control_property_differences = []
           for reference_name, port_name, properties in control_property_contract:
@@ -786,6 +789,12 @@ jobs:
                       control_property_differences.append(
                           f"{reference_name}.{property_name}: WPF={reference_value!r}, Linux={port_value!r}"
                       )
+          if 'Watermark=' in port_named_controls["OfflineUsernameBox"].attrib:
+              control_property_differences.append("OfflineUsernameBox.Watermark: Avalonia muestra un texto de ayuda que no existe en Main")
+          if 'Text="No hay capturas que coincidan con los filtros."' not in reference_xaml_text or 'Text="No hay capturas que coincidan con los filtros."' not in port_xaml_text:
+              control_property_differences.append("El estado vacío de Galería debe usar el texto exacto de Main")
+          if 'Width="55"' not in port_xaml_text or 'Height="55"' not in port_xaml_text or 'Opacity="0.55"' not in port_xaml_text:
+              control_property_differences.append("El icono del estado vacío de Galería debe conservar las dimensiones y opacidad de Main")
           if control_property_differences:
               print("Se detectaron diferencias en propiedades visuales equivalentes:")
               print("\\n".join(f"  - {difference}" for difference in control_property_differences))
