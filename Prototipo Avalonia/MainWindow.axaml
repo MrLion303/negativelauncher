@@ -107,8 +107,7 @@
             <Border Name="DropDownArea" Grid.Column="1" Width="36"
                     HorizontalAlignment="Right"
                     Background="#202932" BorderBrush="#33404D"
-                    BorderThickness="1,0,0,0" CornerRadius="0,6,6,0"
-                    IsHitTestVisible="False"/>
+                    BorderThickness="1,0,0,0" CornerRadius="0,6,6,0"/>
             <Path Grid.Column="1" Width="10" Height="6"
                   Data="M 0,0 L 10,0 L 5,6 Z" Fill="#C6D0D9"
                   Stretch="Fill" HorizontalAlignment="Center"
@@ -141,7 +140,7 @@
     <Style Selector="ComboBox:dropdownopen /template/ Border#MainBorder">
       <Setter Property="BorderBrush" Value="#58D0E3"/>
     </Style>
-    <Style Selector="ComboBox:pointerover /template/ Border#DropDownArea">
+    <Style Selector="ComboBox /template/ Border#DropDownArea:pointerover">
       <Setter Property="Background" Value="#2A3641"/>
     </Style>
     <Style Selector="ComboBox:disabled">
