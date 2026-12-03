@@ -33,6 +33,7 @@ public partial class MainWindow : Window
     private readonly DiscordRichPresenceService _discordRichPresenceService;
     private readonly OfflineAccountService _offlineAccountService = new();
     private readonly MinecraftNameLookupService _minecraftNameLookupService = new();
+    private readonly PlaytimeService _playtimeService = new();
     private readonly MicrosoftAccountService _accountService = MicrosoftAccountService.Instance;
     private string? EffectiveMicrosoftOAuthClientId =>
         MicrosoftOAuthClientConfiguration.ClientId;
@@ -567,7 +568,7 @@ public partial class MainWindow : Window
         // La ventana de acceso no puede cambiar de tamaño antes de cargar la sesión.
         CanResize = false;
         _discordRichPresenceService = new DiscordRichPresenceService("1071536677820055733");
-        Version currentLauncherVersion = typeof(MainWindow).Assembly.GetName().Version ?? new Version(0, 1, 1, 0);
+        Version currentLauncherVersion = typeof(MainWindow).Assembly.GetName().Version ?? new Version(1, 0, 2, 0);
         string displayedVersion = currentLauncherVersion.ToString(3);
         Title = $"Negative Client {displayedVersion}";
         LauncherVersionText.Text = $"Negative Client {displayedVersion}";
@@ -2209,6 +2210,7 @@ public partial class MainWindow : Window
     {
         if (_developerModeEnabled && DeveloperPage.IsVisible)
         {
+            InstancePlaytimeText.IsVisible = false;
             UpdateDeveloperVanillaPlayUi();
             UpdateSidebarSelection();
             return;
@@ -2220,6 +2222,10 @@ public partial class MainWindow : Window
         bool gameRunning = IsMinecraftProcessRunning();
         bool thisGameRunning = gameRunning && string.Equals(_runningGameInstanceId, selected?.Id, StringComparison.OrdinalIgnoreCase);
         bool otherGameRunning = gameRunning && selected is not null && !thisGameRunning;
+
+        InstancePlaytimeText.IsVisible = selected is not null;
+        if (selected is not null)
+            RefreshInstancePlaytimeText(selected.Id);
 
         MainTitleText.Text = selected is null ? "NEGATIVE STUDIOS" : selected.Name.ToUpperInvariant();
         HomeSelectedInstanceText.Text = selected is null
@@ -2265,6 +2271,14 @@ public partial class MainWindow : Window
         HomeInstanceOptionsButton.IsVisible = selected is not null;
         AccountQuickRoot.IsVisible = selected is not null || DeveloperPage.IsVisible;
         UpdateSidebarSelection();
+    }
+
+    private void RefreshInstancePlaytimeText(string? instanceId)
+    {
+        long totalSeconds = string.IsNullOrWhiteSpace(instanceId)
+            ? 0
+            : _playtimeService.GetTotalSeconds(instanceId);
+        InstancePlaytimeText.Text = "Tiempo jugado: " + PlaytimeService.Format(totalSeconds);
     }
 
     private ModpackManifest? GetRemoteManifest(string instanceId)
@@ -4192,6 +4206,8 @@ public partial class MainWindow : Window
             Process process = await _runtimeService.LaunchAsync(instance, _preferences, session);
             _runningGameProcess = process;
             _runningGameInstanceId = instance.Id;
+            _playtimeService.StartMonitoring(instance.Id, process);
+            long minecraftStartUtcTicks = process.StartTime.ToUniversalTime().Ticks;
 
             // Conectar el evento de salida antes de esperar escrituras de preferencias/estado.
             // Minecraft puede cerrarse muy rápido; no se debe perder el evento ni dejar el botón atascado.
@@ -4206,6 +4222,19 @@ public partial class MainWindow : Window
                         return;
 
                     processExitHandled = true;
+                    try
+                    {
+                        _playtimeService.CompleteSession(
+                            instance.Id,
+                            process.Id,
+                            minecraftStartUtcTicks,
+                            process.ExitTime.ToUniversalTime());
+                    }
+                    catch (Exception playtimeException)
+                    {
+                        LauncherDiagnostics.WriteException("No se pudo guardar el tiempo jugado de Minecraft.", playtimeException);
+                    }
+
                     _runningGameProcess = null;
                     _runningGameInstanceId = null;
                     RefreshDiscordPresence();
