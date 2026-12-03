@@ -842,7 +842,10 @@ jobs:
               'x:Name="RamSlider" Classes="settings-slider"',
               'Thumb.settings-slider-thumb',
               'ThumbBody" Width="14" Height="14"',
-              'x:Name="OfflineUsernameInput" Watermark="Nombre de Minecraft (3–16 caracteres)" Height="34"',
+              'x:Name="OfflineUsernameInput" Watermark="Nombre de Minecraft (3–16 caracteres)" Height="34" MaxLength="16"',
+              'Text="Elige cómo quieres identificarte al iniciar Minecraft."',
+              'x:Name="OfflineSkinSlimRadioButton" Content="Delgada (Slim)" GroupName="OfflineSkinModel" Margin="18,0,0,0"',
+              'x:Name="CleanupModpackCacheButton" Classes="settings-action" Content="LIMPIAR CACHÉ DE MODPACKS" Width="225" Height="36"',
           )
           missing_settings_visual = [
               token for token in avalonia_settings_tokens
@@ -867,7 +870,16 @@ jobs:
           if 'x:Name="NormalSettingsTabButton"' not in reference_settings_text or 'x:Name="AccountsTabButton"' not in reference_settings_text:
               print("La referencia WPF debe conservar las dos pestañas originales de Ajustes.")
               sys.exit(1)
-          print("Correcto: ancho, espaciado, tipografía e indicador de las pestañas de Ajustes alineados con Main.")
+          for reference_token in (
+              'Text="Elige cómo quieres identificarte al iniciar Minecraft."',
+              'MaxLength="16"',
+              'x:Name="CleanupModpackCacheButton"',
+          ):
+              if reference_token not in reference_settings_text:
+                  print("La referencia WPF no contiene uno de los controles requeridos de Ajustes:")
+                  print(f"  - {reference_token}")
+                  sys.exit(1)
+          print("Correcto: ancho, espaciado, tipografía, cuenta local, mantenimiento e indicador de pestañas alineados con Main.")
 
           # El instalador y el limpiador deben compartir un bloqueo para que
           # mantenimiento no elimine un archivo ZIP mientras se descarga o extrae.
