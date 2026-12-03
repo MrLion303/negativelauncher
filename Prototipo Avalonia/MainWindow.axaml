@@ -675,7 +675,12 @@
                 <ScrollViewer Margin="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                   <WrapPanel x:Name="GalleryImagesPanel" Margin="10" Orientation="Horizontal"/>
                 </ScrollViewer>
-                <TextBlock x:Name="GalleryEmpty" Text="Todavía no hay capturas." IsVisible="True" TextWrapping="Wrap" Foreground="#B7C0C8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <StackPanel x:Name="GalleryEmptyPanel" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="0">
+                  <Viewbox Width="55" Height="55" Opacity="0.55">
+                    <Path Fill="#7E8A95" Data="M 4,7 L 8,7 L 10,4 L 16,4 L 18,7 L 22,7 L 22,20 L 4,20 Z M 13,9 A 4,4 0 1 0 13,17 A 4,4 0 1 0 13,9 Z"/>
+                  </Viewbox>
+                  <TextBlock x:Name="GalleryEmpty" Text="No hay capturas que coincidan con los filtros." IsVisible="False" Foreground="#7E8A95" FontSize="14" Margin="0,12,0,0"/>
+                </StackPanel>
                 <TextBlock x:Name="GalleryPathLabel" Text="Buscando capturas de instalaciones y archivos…" IsVisible="False"/>
                 <TextBlock x:Name="GalleryMessage" IsVisible="False" ZIndex="30" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="18" TextWrapping="Wrap" Foreground="#F0C674" MaxWidth="620"/>
               </Grid>
