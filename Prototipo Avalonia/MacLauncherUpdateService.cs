@@ -135,6 +135,15 @@ public sealed class MacLauncherUpdateService
         }
     }
 
+    public void DiscardPreparedUpdate(PreparedMacLauncherUpdate? update)
+    {
+        if (update is null)
+            return;
+
+        TryDeleteDirectory(update.StagingBundlePath);
+        TryDeleteDirectory(update.WorkingDirectory);
+    }
+
     public async Task StartInstallAfterShutdownAsync(
         PreparedMacLauncherUpdate update,
         int currentProcessId,
