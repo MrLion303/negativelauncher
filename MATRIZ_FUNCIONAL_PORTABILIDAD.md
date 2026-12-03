@@ -13,7 +13,8 @@ Esta matriz registra la superficie visible y los puntos de entrada funcionales q
 - [ ] Mantener la consola de juego, las preferencias, las capturas, los temas festivos, los modpacks y las herramientas de desarrollador.
 - [ ] Mantener la misma semántica de rutas y archivos, adaptando la ubicación al sistema operativo sin sobrescribir ni mover silenciosamente los datos antiguos.
 - [ ] No considerar terminada una pantalla hasta comprobar sus estados vacío, cargando, éxito, error y acciones secundarias aplicables.
-- [x] Construir artefactos Linux x64 y Linux ARM64 mediante GitHub Actions. Windows se conserva como referencia sin cambios; macOS queda aplazado para una fase posterior. Pendiente: pruebas manuales en equipos Linux reales.
+- [x] Mantener la publicación de paquetes Linux x64 y Linux ARM64 mediante GitHub Actions.
+- [ ] Confirmar los paquetes universales macOS x64 y ARM64 con el último código de interfaz y completar su smoke test antes de declarar la portabilidad terminada.
 
 ## Matriz de pantallas
 
@@ -74,11 +75,11 @@ Eventos identificados:
 
 **Pruebas de aceptación:** persistencia tras reinicio; validación de rutas; selección de Java y argumentos; cambios de RAM; perfiles premium/sin conexión; estados de autenticación; selector de archivos; limpieza con confirmación y resultado; ajustes accesibles desde la ventana principal.
 
-### 3. Ventana de ajustes — `SettingsWindow.xaml`
+### 3. Ventana de ajustes — `SettingsWindow.xaml` (legado)
 
-Contiene una superficie de ajustes y cuenta similar a la página integrada, con controles para cuentas, RAM, Java, ubicación de instalaciones, consola y limpieza, además de la barra de ventana propia.
+`SettingsWindow.xaml` sigue existiendo en el proyecto WPF como ventana heredada, pero no es la interfaz activa de Ajustes. `MainWindow.EmbeddedSettings.cs` desconecta el antiguo manejador que abría esa ventana e integra `SettingsPage` en la ventana principal.
 
-**Punto por resolver antes de migrar:** determinar con llamadas reales cuándo se usa esta ventana independiente y cuándo `SettingsPage`. No eliminar ninguna de las dos hasta demostrar que una es código muerto y verificar que todas sus acciones están cubiertas por la otra.
+**Regla de portabilidad:** no mostrar una ventana de Ajustes independiente. Avalonia debe mantener `SettingsPage` dentro de `MainWindow`; el smoke test comprueba que su raíz visual sea la propia ventana principal.
 
 ### 4. Agregar modpack — `AddModpackWindow.xaml`
 
@@ -137,6 +138,23 @@ Contiene una superficie de ajustes y cuenta similar a la página integrada, con 
 
 Otros componentes transversales: `MainWindow.HolidayTheme.cs`, `MainWindow.ResourcePackSelection.cs`, `MainWindow.DeveloperMode.cs`, `MainWindow.Countdowns.cs`, `MainWindow.Gallery.cs` y `MainWindow.EmbeddedSettings.cs`.
 
+## Auditoría de paridad visual Avalonia ↔ Main (3 de diciembre de 2026)
+
+La fuente autoritativa de comparación es la rama `main` actual, no la copia WPF que quedó dentro de esta rama al iniciar el port. El workflow de compilación obtiene los XAML de `origin/main` antes de ejecutar las comprobaciones.
+
+Correcciones aplicadas en `portabilidad-fiel-0.1.1`:
+
+- [x] Mantener Ajustes y Cuentas dentro de la ventana principal; el smoke test verifica que `SettingsPage.GetVisualRoot()` sea `MainWindow`.
+- [x] Igualar la barra superior, el espacio del logo, el logo visible y su alternativa.
+- [x] Reproducir los estilos de ComboBox, elementos desplegables y barras de desplazamiento de WPF.
+- [x] Reproducir los estados visuales de botones circulares, controles de ventana, botón JUGAR y botones de operación.
+- [x] Reproducir las casillas específicas de filtros del modo desarrollador.
+- [x] Adaptar las plantillas de botones de los diálogos de instalación, opciones de instancia e inicio de sesión de desarrollador.
+- [x] Igualar el estado vacío de Galería, quitar placeholders que no existen en Main y corregir la capa del aviso de actualización.
+- [x] Ampliar CI para comparar propiedades contra el XAML actual de `main` y validar los estilos portados.
+
+**Límite importante:** WPF y Avalonia no comparten el mismo motor de controles. El diseño, la jerarquía, las medidas y los estados se reproducen en Avalonia; el renderizado de fuentes, el marco nativo de macOS y los diálogos propios del sistema pueden variar entre plataformas. La paridad visual final debe confirmarse con el smoke test y una revisión en macOS real.
+
 ## Riesgos técnicos conocidos
 
 1. **Interfaz:** WPF y sus controles/plantillas XAML no se ejecutan de forma nativa en Linux o macOS. Cambiar únicamente el identificador de runtime no hace multiplataforma la aplicación.
@@ -144,7 +162,7 @@ Otros componentes transversales: `MainWindow.HolidayTheme.cs`, `MainWindow.Resou
 3. **Lógica acoplada a la UI:** los code-behind principales son grandes y conectan directamente eventos, controles y servicios. El portado requiere pruebas de regresión por flujo, no una conversión automática masiva.
 4. **Minecraft/Java/loaders:** el port incorpora instaladores para Vanilla, Forge, NeoForge, Fabric y Quilt. Deben verificarse en equipos Linux/macOS las reglas de rutas, nombres de perfiles, permisos, selección de Java, descargas y lanzamiento de modpacks reales.
 5. **Datos existentes:** las rutas actuales usan carpetas especiales de Windows. La migración debe elegir directorios apropiados por sistema y documentar cualquier importación de datos, sin borrar ni mover automáticamente los datos existentes.
-6. **Paquetes nativos y publicación:** autenticación, librerías nativas y empaquetado deben validarse por cada RID de destino. No declarar soporte estable hasta ejecutar builds y pruebas reales en Linux x64 y Linux ARM64; macOS se abordará después.
+6. **Paquetes nativos y publicación:** autenticación, librerías nativas y empaquetado deben validarse por cada RID de destino. No declarar soporte estable hasta ejecutar builds y pruebas reales en Linux x64/ARM64 y macOS x64/ARM64.
 
 ## Orden de ejecución propuesto
 
@@ -155,7 +173,8 @@ Otros componentes transversales: `MainWindow.HolidayTheme.cs`, `MainWindow.Resou
 5. [ ] Portar y validar cada pantalla y ventana auxiliar conservando el comportamiento.
 6. [ ] Completar la comparación de los parciales de la ventana principal, incluidos contadores globales y temas estacionales, para Linux.
 7. [x] Generar paquetes autocontenidos para Linux x64 y Linux ARM64 mediante GitHub Actions.
-8. [ ] Probar instalación, actualización, autenticación y lanzamiento de Minecraft en Linux real y comparar visualmente con la referencia Windows.
+8. [ ] Completar la compilación y el smoke test de los paquetes macOS x64/ARM64.
+9. [ ] Probar instalación, actualización, autenticación y lanzamiento de Minecraft en equipos Linux y macOS reales, y comparar visualmente con la referencia Windows.
 
 **Estado:** esta matriz es un inventario de trabajo, no una afirmación de que las pruebas ya se hayan realizado. El proyecto WPF original continúa sin cambios en esta rama aparte de los documentos y workflows de portabilidad.
 
