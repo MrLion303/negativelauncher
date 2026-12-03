@@ -935,25 +935,23 @@ public partial class MainWindow : Window
             try { LoginBackgroundImage.Source = new Bitmap(loginBackgroundPath); }
             catch { LoginBackgroundImage.Source = null; }
         }
+        // Main oculta el logo de la barra superior para mantener el título centrado.
+        // El mismo recurso se conserva en la pantalla de acceso.
+        BrandLogo.Source = null;
+        BrandLogo.IsVisible = false;
+        BrandLogoFallback.IsVisible = false;
+        LoginBrandLogo.Source = null;
         if (File.Exists(logoPath))
         {
             try
             {
-                BrandLogo.Source = new Bitmap(logoPath);
-                BrandLogo.IsVisible = true;
-                BrandLogoFallback.IsVisible = false;
                 LoginBrandLogo.Source = new Bitmap(logoPath);
             }
-            catch
+            catch (Exception ex)
             {
-                BrandLogo.IsVisible = false;
-                BrandLogoFallback.IsVisible = true;
+                LauncherDiagnostics.WriteException("LoadBrandingAssets: no se pudo cargar el logo de acceso.", ex);
+                LoginBrandLogo.Source = null;
             }
-        }
-        else
-        {
-            BrandLogo.IsVisible = false;
-            BrandLogoFallback.IsVisible = true;
         }
 
         string homeIconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "home_icon.png");
