@@ -192,11 +192,10 @@ public partial class MainWindow
             var visibleGalleryItems = GetVisibleGalleryItems();
             RequireUiSmokeCondition(
                 GalleryCountText.Text == $"{visibleGalleryItems.Count} capturas" &&
+                GalleryEmptyPanel.IsVisible == (visibleGalleryItems.Count == 0) &&
                 GalleryEmpty.IsVisible == (visibleGalleryItems.Count == 0) &&
                 (visibleGalleryItems.Count != 0 ||
-                    GalleryEmpty.Text == (_galleryItems.Count == 0
-                        ? "Todavía no hay capturas."
-                        : "No hay capturas que coincidan con estos filtros.")),
+                    GalleryEmpty.Text == "No hay capturas que coincidan con los filtros."),
                 "el contador, los filtros y el estado vacío de Galería coinciden con las capturas cargadas");
 
             GalleryInstanceFilter.SelectedIndex = 0;
