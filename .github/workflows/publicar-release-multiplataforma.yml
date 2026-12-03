@@ -8,9 +8,9 @@ on:
         required: true
         type: string
       tag_name:
-        description: "Etiqueta de versión, por ejemplo v0.1.1 (debe coincidir con <Version> del proyecto)"
+        description: "Etiqueta de versión, por ejemplo v1.0.2 (debe coincidir con <Version> del proyecto)"
         required: true
-        default: "v0.1.1"
+        default: "v1.0.2"
         type: string
       prerelease:
         description: "Publicar como versión preliminar (no será la release estable más reciente)"
@@ -47,7 +47,7 @@ jobs:
           fi
 
           if [[ ! "$TAG_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
-            echo "La etiqueta debe usar una versión estable, por ejemplo v0.1.1." >&2
+            echo "La etiqueta debe usar una versión estable, por ejemplo v1.0.2." >&2
             exit 1
           fi
 
