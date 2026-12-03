@@ -735,7 +735,7 @@
                           <RadioButton x:Name="PremiumAccountModeRadioButton" Content="Premium / Microsoft" GroupName="AccountType" Checked="PremiumAccountModeRadioButton_Checked" Margin="0,0,24,0"/>
                           <RadioButton x:Name="OfflineAccountModeRadioButton" Content="No premium" GroupName="AccountType" Checked="OfflineAccountModeRadioButton_Checked"/>
                         </WrapPanel>
-                        <TextBlock x:Name="AccountModeDescriptionText" Text="Usa la autenticación oficial de Microsoft / Minecraft Java." Foreground="#78838E" FontSize="12" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="AccountModeDescriptionText" Text="Elige cómo quieres identificarte al iniciar Minecraft." Foreground="#78838E" FontSize="12" TextWrapping="Wrap"/>
                       </StackPanel>
                     </Border>
                     <ComboBox x:Name="AccountTypeSelector" SelectedIndex="0" HorizontalAlignment="Left" MinWidth="230" IsVisible="False" SelectionChanged="AccountTypeSelector_SelectionChanged">
@@ -799,7 +799,7 @@
                           <TextBlock Text="Perfil local de Minecraft" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
                           <TextBlock Text="El nombre se comprobará con los servicios públicos de Minecraft. Si ya pertenece a un perfil registrado, Negative Client no permitirá usarlo." Foreground="#78838E" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
                           <TextBlock Text="Nombre de Minecraft" Foreground="#DCE0E4" FontSize="13" FontWeight="SemiBold" Margin="0,18,0,6"/>
-                          <TextBox x:Name="OfflineUsernameInput" Watermark="Nombre de Minecraft (3–16 caracteres)" Height="34" ToolTip.Tip="3 a 16 caracteres: letras, números y guion bajo" TextChanged="OfflineUsernameInput_TextChanged"/>
+                          <TextBox x:Name="OfflineUsernameInput" Watermark="Nombre de Minecraft (3–16 caracteres)" Height="34" MaxLength="16" ToolTip.Tip="3 a 16 caracteres: letras, números y guion bajo" TextChanged="OfflineUsernameInput_TextChanged"/>
                           <TextBlock x:Name="OfflineNameStatusText" Text="Usa de 3 a 16 caracteres: letras, números y guion bajo." Foreground="#78838E" FontSize="11" Margin="2,6,0,0" TextWrapping="Wrap"/>
                           <Separator Margin="0,18" Background="#303841"/>
                           <TextBlock Text="Skin local" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
@@ -822,7 +822,7 @@
                           <TextBlock Text="Modelo de brazos" Foreground="#C7D0D8" FontSize="12" FontWeight="SemiBold" Margin="0,14,0,6"/>
                           <WrapPanel>
                             <RadioButton x:Name="OfflineSkinWideRadioButton" Content="Normal (Wide)" GroupName="OfflineSkinModel" IsChecked="True" Margin="0,0,18,0"/>
-                            <RadioButton x:Name="OfflineSkinSlimRadioButton" Content="Delgada (Slim)" GroupName="OfflineSkinModel"/>
+                            <RadioButton x:Name="OfflineSkinSlimRadioButton" Content="Delgada (Slim)" GroupName="OfflineSkinModel" Margin="18,0,0,0"/>
                           </WrapPanel>
                           <TextBlock Text="Wide usa brazos normales; Slim usa brazos más delgados. PNG recomendado: 64×64." Foreground="#78838E" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
                           <TextBlock x:Name="OfflineActionStatusText" IsVisible="False" TextWrapping="Wrap" Foreground="#9EA7B1" FontSize="12" Margin="2,14,0,0"/>
@@ -883,7 +883,7 @@
                         <Separator Margin="0,18" Background="#303841"/>
                         <TextBlock Text="Caché de modpacks" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
                         <TextBlock Text="Elimina los ZIP descargados de los modpacks, incluidas versiones antiguas y descargas incompletas. Si vuelves a necesitar uno, se descargará otra vez." Foreground="#78838E" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                        <Button x:Name="CleanupModpackCacheButton" Classes="settings-action" Content="LIMPIAR CACHÉ DE MODPACKS" Width="225" Height="38" Background="#355663" HorizontalAlignment="Left" Margin="0,14,0,0" Click="ClearPackageCache_Click"/>
+                        <Button x:Name="CleanupModpackCacheButton" Classes="settings-action" Content="LIMPIAR CACHÉ DE MODPACKS" Width="225" Height="36" Background="#355663" HorizontalAlignment="Left" Margin="0,14,0,0" Click="ClearPackageCache_Click"/>
                         <TextBlock x:Name="CleanupModpackCacheStatusText" IsVisible="False" TextWrapping="Wrap" Foreground="#9EA7B1" Margin="0,8,0,0"/>
                       </StackPanel>
                     </Border>
