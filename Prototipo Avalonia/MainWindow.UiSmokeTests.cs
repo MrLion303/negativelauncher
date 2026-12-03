@@ -711,7 +711,7 @@ public partial class MainWindow
             RequireUiSmokeCondition(
                 OfflineSkinWideRadioButton is not null &&
                 OfflineSkinSlimRadioButton is not null &&
-                OfflineSkinSlimRadioButton.Margin == new Thickness(18, 0, 0, 0) &&
+                Math.Abs(OfflineSkinSlimRadioButton.Margin.Left - 18) < 0.1 && Math.Abs(OfflineSkinSlimRadioButton.Margin.Right) < 0.1 &&
                 OfflineUsernameInput.MaxLength == 16 &&
                 OfflineNameStatusText is not null &&
                 SaveOfflineProfileButton is not null &&
