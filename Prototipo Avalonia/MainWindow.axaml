@@ -60,10 +60,11 @@
     </Style>
     <Style Selector="TextBox">
       <Setter Property="Height" Value="34"/>
-      <Setter Property="Padding" Value="8,6"/>
+      <Setter Property="Padding" Value="9,6"/>
       <Setter Property="Background" Value="#20262D"/>
       <Setter Property="Foreground" Value="White"/>
       <Setter Property="BorderBrush" Value="#303841"/>
+      <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="FontSize" Value="13"/>
     </Style>
     <Style Selector="ComboBox">
@@ -76,6 +77,7 @@
     <Style Selector="CheckBox">
       <Setter Property="Foreground" Value="#E6E9EC"/>
       <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <ControlTemplate>
           <StackPanel Orientation="Horizontal" Spacing="8">
@@ -93,26 +95,51 @@
     <Style Selector="CheckBox:checked /template/ Path#CheckGlyph">
       <Setter Property="IsVisible" Value="True"/>
     </Style>
+    <Style Selector="CheckBox:disabled">
+      <Setter Property="Opacity" Value="0.45"/>
+    </Style>
     <Style Selector="RadioButton">
-      <Setter Property="Foreground" Value="#E6E9EC"/>
+      <Setter Property="Foreground" Value="#DCE3E8"/>
       <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Margin" Value="0,0,18,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
       <Setter Property="Template">
         <ControlTemplate>
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <Grid Width="18" Height="18" VerticalAlignment="Center">
-              <Border Name="RadioBorder" Width="18" Height="18" CornerRadius="9" Background="#151D24" BorderBrush="#4B5966" BorderThickness="2"/>
-              <Ellipse Name="RadioGlyph" Width="8" Height="8" Fill="#5EE0F3" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <Border Name="HitArea" Background="Transparent" CornerRadius="8" Padding="2">
+            <Grid VerticalAlignment="Center" ColumnDefinitions="24,*">
+              <Grid Grid.Column="0" Width="18" Height="18" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Ellipse Name="Glow" Width="24" Height="24" Fill="#1F5EE0F3" Opacity="0"/>
+                <Ellipse Name="Ring" Width="18" Height="18" Fill="#131A21" Stroke="#4B5966" StrokeThickness="1.5"/>
+                <Ellipse Name="Dot" Width="8" Height="8" Fill="#5EE0F3" Opacity="0"/>
+              </Grid>
+              <ContentPresenter Grid.Column="1" Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Margin="10,0,0,0" VerticalAlignment="Center"/>
             </Grid>
-            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center"/>
-          </StackPanel>
+          </Border>
         </ControlTemplate>
       </Setter>
     </Style>
-    <Style Selector="RadioButton:checked /template/ Border#RadioBorder">
-      <Setter Property="BorderBrush" Value="#5EE0F3"/>
+    <Style Selector="RadioButton:pointerover /template/ Ellipse#Ring">
+      <Setter Property="Stroke" Value="#79E9F8"/>
     </Style>
-    <Style Selector="RadioButton:checked /template/ Ellipse#RadioGlyph">
-      <Setter Property="IsVisible" Value="True"/>
+    <Style Selector="RadioButton:pointerover /template/ Ellipse#Glow">
+      <Setter Property="Opacity" Value="0.55"/>
+    </Style>
+    <Style Selector="RadioButton:checked">
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="RadioButton:checked /template/ Ellipse#Ring">
+      <Setter Property="Stroke" Value="#5EE0F3"/>
+      <Setter Property="Fill" Value="#18242C"/>
+    </Style>
+    <Style Selector="RadioButton:checked /template/ Ellipse#Dot">
+      <Setter Property="Opacity" Value="1"/>
+    </Style>
+    <Style Selector="RadioButton:checked /template/ Ellipse#Glow">
+      <Setter Property="Opacity" Value="0.9"/>
+    </Style>
+    <Style Selector="RadioButton:disabled">
+      <Setter Property="Opacity" Value="0.45"/>
     </Style>
     <Style Selector="ListBox ListBoxItem">
       <Setter Property="Padding" Value="0"/>
@@ -157,6 +184,61 @@
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="4"/>
       <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="RepeatButton.settings-slider-decrease">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="IsTabStop" Value="False"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="#58D0E3" CornerRadius="999"/>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RepeatButton.settings-slider-increase">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="IsTabStop" Value="False"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="#303841" CornerRadius="999"/>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Thumb.settings-slider-thumb">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Width" Value="14"/>
+      <Setter Property="Height" Value="14"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Ellipse Name="ThumbBody" Width="14" Height="14" Fill="#EAFBFE" Stroke="#58D0E3" StrokeThickness="1.5"/>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Thumb.settings-slider-thumb:pointerover /template/ Ellipse#ThumbBody">
+      <Setter Property="Fill" Value="White"/>
+    </Style>
+    <Style Selector="Thumb.settings-slider-thumb:disabled">
+      <Setter Property="Opacity" Value="0.4"/>
+    </Style>
+    <Style Selector="Slider.settings-slider">
+      <Setter Property="Height" Value="22"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid>
+            <Track Name="PART_Track" VerticalAlignment="Center">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Classes="settings-slider-decrease" Height="5"/>
+              </Track.DecreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb Classes="settings-slider-thumb"/>
+              </Track.Thumb>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Classes="settings-slider-increase" Height="5"/>
+              </Track.IncreaseRepeatButton>
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
     </Style>
     <Style Selector="Button.login-window-control">
       <Setter Property="Width" Value="42"/>
@@ -238,6 +320,34 @@
     <Style Selector="Button.circle-nav:pressed">
       <Setter Property="Background" Value="#1C2229"/>
       <Setter Property="BorderBrush" Value="#91E7F5"/>
+    </Style>
+    <Style Selector="Button.settings-action">
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="Padding" Value="14,0"/>
+      <Setter Property="Background" Value="#29333E"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Body" Background="{TemplateBinding Background}" CornerRadius="6">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.settings-action:pointerover /template/ Border#Body">
+      <Setter Property="Opacity" Value="0.88"/>
+    </Style>
+    <Style Selector="Button.settings-action:pressed /template/ Border#Body">
+      <Setter Property="Opacity" Value="0.72"/>
+    </Style>
+    <Style Selector="Button.settings-action:disabled /template/ Border#Body">
+      <Setter Property="Opacity" Value="0.42"/>
     </Style>
     <Style Selector="Button.settings-tab">
       <Setter Property="Height" Value="42"/>
@@ -657,12 +767,12 @@
                           </Grid>
                           <TextBlock x:Name="AccountStatus" Text="Cargando cuentas…" Foreground="#9EA7B1" FontSize="12" Margin="2,10,0,0" TextWrapping="Wrap"/>
                           <WrapPanel HorizontalAlignment="Right" Margin="0,16,0,0">
-                            <Button x:Name="AddMicrosoftAccountButton" Content="AÑADIR CUENTA" Width="120" Height="38" Background="#287A8D" Margin="0,0,8,8" Click="AddMicrosoftAccount_Click"/>
-                            <Button x:Name="UseSelectedAccountButton" Content="USAR ESTA CUENTA" Width="135" Height="38" Margin="0,0,8,8" Click="UseSelectedAccount_Click"/>
-                            <Button x:Name="ReauthenticateAccountButton" Content="VOLVER A INICIAR SESIÓN" Width="165" Height="38" Margin="0,0,8,8" Click="ReauthenticateSelectedAccount_Click"/>
-                            <Button x:Name="SignOutAccountButton" Content="CERRAR SESIÓN" Width="120" Height="38" Background="#49373A" Margin="0,0,0,8" Click="SignOutSelectedAccount_Click"/>
+                            <Button x:Name="AddMicrosoftAccountButton" Classes="settings-action" Content="AÑADIR CUENTA" Width="120" Height="36" Background="#287A8D" Margin="0,0,8,8" Click="AddMicrosoftAccount_Click"/>
+                            <Button x:Name="UseSelectedAccountButton" Classes="settings-action" Content="USAR ESTA CUENTA" Width="135" Height="36" Margin="0,0,8,8" Click="UseSelectedAccount_Click"/>
+                            <Button x:Name="ReauthenticateAccountButton" Classes="settings-action" Content="VOLVER A INICIAR SESIÓN" Width="165" Height="36" Margin="0,0,8,8" Click="ReauthenticateSelectedAccount_Click"/>
+                            <Button x:Name="SignOutAccountButton" Classes="settings-action" Content="CERRAR SESIÓN" Width="120" Height="36" Background="#49373A" Margin="0,0,0,8" Click="SignOutSelectedAccount_Click"/>
                           </WrapPanel>
-                          <Button x:Name="UseMicrosoftModeButton" Content="USAR CUENTA MICROSOFT" Width="180" Height="38" HorizontalAlignment="Right" IsVisible="False" Click="UseMicrosoftMode_Click" Padding="12,8"/>
+                          <Button x:Name="UseMicrosoftModeButton" Classes="settings-action" Content="USAR CUENTA MICROSOFT" Width="180" Height="36" HorizontalAlignment="Right" IsVisible="False" Click="UseMicrosoftMode_Click" Padding="12,8"/>
                           <Border x:Name="AccountDetailsPanel" IsVisible="False"/>
                           <Border x:Name="SelectedAccountStateBadge" IsVisible="False">
                             <TextBlock x:Name="SelectedAccountStateText" Text="NO CONECTADO"/>
@@ -677,7 +787,7 @@
                           <TextBlock Text="Perfil local de Minecraft" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
                           <TextBlock Text="El nombre se comprobará con los servicios públicos de Minecraft. Si ya pertenece a un perfil registrado, Negative Client no permitirá usarlo." Foreground="#78838E" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
                           <TextBlock Text="Nombre de Minecraft" Foreground="#DCE0E4" FontSize="13" FontWeight="SemiBold" Margin="0,18,0,6"/>
-                          <TextBox x:Name="OfflineUsernameInput" Watermark="Nombre de Minecraft (3–16 caracteres)" Height="36" TextChanged="OfflineUsernameInput_TextChanged"/>
+                          <TextBox x:Name="OfflineUsernameInput" Watermark="Nombre de Minecraft (3–16 caracteres)" Height="34" ToolTip.Tip="3 a 16 caracteres: letras, números y guion bajo" TextChanged="OfflineUsernameInput_TextChanged"/>
                           <TextBlock x:Name="OfflineNameStatusText" Text="Usa de 3 a 16 caracteres: letras, números y guion bajo." Foreground="#78838E" FontSize="11" Margin="2,6,0,0" TextWrapping="Wrap"/>
                           <Separator Margin="0,18" Background="#303841"/>
                           <TextBlock Text="Skin local" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
@@ -692,8 +802,8 @@
                             <StackPanel Grid.Column="1" Margin="12,0,0,0">
                               <TextBlock x:Name="OfflineSkinSelectionText" Text="Sin skin seleccionada" Foreground="#AAB4BE" FontSize="12" Margin="2,2,0,0"/>
                               <WrapPanel Margin="0,10,0,0">
-                                <Button x:Name="BrowseOfflineSkinButton" Content="ELEGIR SKIN" Width="110" Height="36" Background="#355663" Click="BrowseOfflineSkin_Click" Margin="0,0,8,0"/>
-                                <Button x:Name="RemoveOfflineSkinButton" Content="QUITAR SKIN" Width="105" Height="36" Background="#49373A" Click="RemoveOfflineSkin_Click"/>
+                                <Button x:Name="BrowseOfflineSkinButton" Classes="settings-action" Content="ELEGIR SKIN" Width="110" Height="36" Background="#355663" Click="BrowseOfflineSkin_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="RemoveOfflineSkinButton" Classes="settings-action" Content="QUITAR SKIN" Width="105" Height="36" Background="#49373A" Click="RemoveOfflineSkin_Click"/>
                               </WrapPanel>
                             </StackPanel>
                           </Grid>
@@ -704,7 +814,7 @@
                           </WrapPanel>
                           <TextBlock Text="Wide usa brazos normales; Slim usa brazos más delgados. PNG recomendado: 64×64." Foreground="#78838E" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
                           <TextBlock x:Name="OfflineActionStatusText" IsVisible="False" TextWrapping="Wrap" Foreground="#9EA7B1" FontSize="12" Margin="2,14,0,0"/>
-                          <Button x:Name="SaveOfflineProfileButton" Content="GUARDAR PERFIL NO PREMIUM" Width="215" Height="40" Background="#287A8D" HorizontalAlignment="Right" Margin="0,16,0,0" Click="SaveOfflineProfile_Click"/>
+                          <Button x:Name="SaveOfflineProfileButton" Classes="settings-action" Content="GUARDAR PERFIL NO PREMIUM" Width="215" Height="40" Background="#287A8D" HorizontalAlignment="Right" Margin="0,16,0,0" Click="SaveOfflineProfile_Click"/>
                         </StackPanel>
                       </Border>
                     </StackPanel>
@@ -717,7 +827,7 @@
                           <TextBlock Text="Memoria RAM" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
                           <TextBlock Text="Cantidad máxima de memoria que Minecraft puede usar." Foreground="#78838E" FontSize="12" Margin="0,4,0,8"/>
                           <Grid ColumnDefinitions="*,100">
-                            <Slider x:Name="RamSlider" Grid.Column="0" Minimum="1024" Maximum="16384" Value="4096" TickFrequency="256" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="RamSlider_ValueChanged" Foreground="#58D0E3" Background="#2A313A"/>
+                            <Slider x:Name="RamSlider" Classes="settings-slider" Grid.Column="0" Minimum="1024" Maximum="16384" Value="4096" TickFrequency="256" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="RamSlider_ValueChanged" Foreground="#58D0E3" Background="#2A313A"/>
                             <Border Grid.Column="1" Background="#20262D" CornerRadius="6" Padding="10,6" Margin="12,0,0,0">
                               <TextBlock x:Name="RamValueText" Text="4096 MB" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                             </Border>
@@ -728,8 +838,8 @@
                         <CheckBox x:Name="AutomaticJavaInput" Content="Usar Java automático de Minecraft" Margin="0,9,0,0" IsCheckedChanged="SettingsAutoSave_Changed"/>
                         <TextBlock Text="Si está activado, Negative Client descargará y usará el Java correcto para la versión." Foreground="#78838E" FontSize="12" Margin="0,5,0,10" TextWrapping="Wrap"/>
                         <Grid ColumnDefinitions="*,110" ColumnSpacing="0">
-                          <TextBox x:Name="JavaPathInput" Height="34" Padding="8,6" Background="#20262D" Foreground="White" BorderBrush="#303841" TextChanged="SettingsAutoSave_Changed"/>
-                          <Button Grid.Column="1" Content="EXAMINAR" Width="110" Height="38" Click="BrowseJava_Click" Padding="12,7" Margin="10,0,0,0"/>
+                          <TextBox x:Name="JavaPathInput" Height="34" Padding="9,6" Background="#20262D" Foreground="White" BorderBrush="#303841" TextChanged="SettingsAutoSave_Changed"/>
+                          <Button Grid.Column="1" Content="EXAMINAR" Width="110" Height="36" Classes="settings-action" Click="BrowseJava_Click" Padding="12,7" Margin="10,0,0,0"/>
                         </Grid>
                         <Separator Margin="0,18" Background="#303841"/>
                         <CheckBox x:Name="CloseLauncherInput" Content="Cerrar Negative Client al abrir Minecraft" IsCheckedChanged="SettingsAutoSave_Changed"/>
@@ -741,8 +851,8 @@
                         <Separator Margin="0,18" Background="#303841"/>
                         <TextBlock Text="Ubicación de instalaciones y Minecraft" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
                         <Grid ColumnDefinitions="*,110" ColumnSpacing="0" Margin="0,10,0,0">
-                          <TextBox x:Name="StoragePathInput" Height="34" Padding="8,6" Background="#20262D" Foreground="#B9C3CC" BorderBrush="#303841" IsReadOnly="True" IsTabStop="False"/>
-                          <Button Grid.Column="1" Content="CAMBIAR" Width="110" Height="38" Margin="10,0,0,0" Click="BrowseStorage_Click" Padding="12,7"/>
+                          <TextBox x:Name="StoragePathInput" Height="34" Padding="9,6" Background="#20262D" Foreground="#B9C3CC" BorderBrush="#303841" IsReadOnly="True" IsTabStop="False"/>
+                          <Button Grid.Column="1" Content="CAMBIAR" Width="110" Height="36" Classes="settings-action" Margin="10,0,0,0" Click="BrowseStorage_Click" Padding="12,7"/>
                         </Grid>
                         <TextBlock x:Name="StorageUsageLabel" Text="Calculando espacio usado..." FontSize="12" Foreground="#9EA7B1" Margin="0,10,0,0" TextWrapping="Wrap"/>
                         <Separator Margin="0,18" Background="#303841"/>
@@ -756,12 +866,12 @@
                       <StackPanel>
                         <TextBlock Text="Archivos no utilizados" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
                         <TextBlock Text="Elimina versiones antiguas de Minecraft y runtimes de Java que ya no utiliza ninguna instalación activa." Foreground="#78838E" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                        <Button x:Name="CleanupUnusedFilesButton" Content="LIMPIAR ARCHIVOS NO UTILIZADOS" Width="225" Height="38" Background="#355663" HorizontalAlignment="Left" Margin="0,14,0,0" Click="CleanupUnusedFiles_Click"/>
+                        <Button x:Name="CleanupUnusedFilesButton" Classes="settings-action" Content="LIMPIAR ARCHIVOS NO UTILIZADOS" Width="225" Height="36" Background="#355663" HorizontalAlignment="Left" Margin="0,14,0,0" Click="CleanupUnusedFiles_Click"/>
                         <TextBlock x:Name="CleanupUnusedFilesStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#F0C674" Margin="0,8,0,0"/>
                         <Separator Margin="0,18" Background="#303841"/>
                         <TextBlock Text="Caché de modpacks" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
                         <TextBlock Text="Elimina los ZIP descargados de los modpacks, incluidas versiones antiguas y descargas incompletas. Si vuelves a necesitar uno, se descargará otra vez." Foreground="#78838E" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
-                        <Button x:Name="CleanupModpackCacheButton" Content="LIMPIAR CACHÉ DE MODPACKS" Width="225" Height="38" Background="#355663" HorizontalAlignment="Left" Margin="0,14,0,0" Click="ClearPackageCache_Click"/>
+                        <Button x:Name="CleanupModpackCacheButton" Classes="settings-action" Content="LIMPIAR CACHÉ DE MODPACKS" Width="225" Height="38" Background="#355663" HorizontalAlignment="Left" Margin="0,14,0,0" Click="ClearPackageCache_Click"/>
                         <TextBlock x:Name="CleanupModpackCacheStatusText" IsVisible="False" TextWrapping="Wrap" Foreground="#9EA7B1" Margin="0,8,0,0"/>
                       </StackPanel>
                     </Border>
