@@ -965,46 +965,26 @@ public partial class MainWindow : Window
             try { LoginBackgroundImage.Source = new Bitmap(loginBackgroundPath); }
             catch { LoginBackgroundImage.Source = null; }
         }
-        // Main oculta el logo de la barra superior para mantener el título centrado.
-        // El mismo recurso se conserva en la pantalla de acceso.
         BrandLogo.Source = null;
         BrandLogo.IsVisible = false;
-        BrandLogoFallback.IsVisible = false;
+        BrandLogoFallback.IsVisible = true;
         LoginBrandLogo.Source = null;
         if (File.Exists(logoPath))
         {
             try
             {
+                BrandLogo.Source = new Bitmap(logoPath);
+                BrandLogo.IsVisible = true;
+                BrandLogoFallback.IsVisible = false;
                 LoginBrandLogo.Source = new Bitmap(logoPath);
             }
             catch (Exception ex)
             {
-                LauncherDiagnostics.WriteException("LoadBrandingAssets: no se pudo cargar el logo de acceso.", ex);
+                LauncherDiagnostics.WriteException("LoadBrandingAssets: no se pudo cargar el logo del launcher.", ex);
+                BrandLogo.Source = null;
+                BrandLogo.IsVisible = false;
+                BrandLogoFallback.IsVisible = true;
                 LoginBrandLogo.Source = null;
-            }
-        }
-
-        string homeIconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "home_icon.png");
-        if (File.Exists(homeIconPath))
-        {
-            try
-            {
-                var homeIcon = new Bitmap(homeIconPath);
-                var homeImage = new Image
-                {
-                    Source = homeIcon,
-                    Width = 50,
-                    Height = 50,
-                    Stretch = Avalonia.Media.Stretch.UniformToFill,
-                    IsHitTestVisible = false,
-                    Clip = new Avalonia.Media.EllipseGeometry(new Avalonia.Rect(0, 0, 50, 50))
-                };
-                RenderOptions.SetBitmapInterpolationMode(homeImage, BitmapInterpolationMode.HighQuality);
-                HomeNav.Content = homeImage;
-            }
-            catch (Exception ex)
-            {
-                LauncherDiagnostics.WriteException("LoadBrandingAssets: no se pudo cargar home_icon.png.", ex);
             }
         }
 
