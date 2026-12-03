@@ -831,7 +831,7 @@ public partial class MainWindow : Window
             };
             statusText = new TextBlock
             {
-                Text = "Preparando la descarga...",
+                Text = "Preparando la actualización...",
                 FontSize = 13,
                 Foreground = Brushes.White,
                 Margin = new Thickness(0, 0, 0, 15),
