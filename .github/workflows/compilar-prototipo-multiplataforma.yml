@@ -869,6 +869,20 @@ jobs:
               text=True,
               encoding="utf-8-sig",
           )
+          reference_settings_code = subprocess.check_output(
+              ["git", "show", "origin/main:Negative Client/Negative Client/SettingsPage.xaml.cs"],
+              text=True,
+              encoding="utf-8-sig",
+          )
+          account_mode_descriptions = (
+              "Perfil local para iniciar Minecraft sin autenticación Microsoft. Los servidores con online-mode seguirán exigiendo una cuenta autenticada.",
+              "Usa la autenticación oficial de Microsoft / Minecraft Java.",
+          )
+          for description in account_mode_descriptions:
+              if description not in reference_settings_code or description not in code:
+                  print("La descripción dinámica de los tipos de cuenta debe coincidir con SettingsPage.xaml.cs de Main.")
+                  print(f"  - {description}")
+                  sys.exit(1)
           avalonia_settings_tokens = (
               'Grid RowDefinitions="40,42,*"',
               'x:Name="ConfigurationTabContent"',
