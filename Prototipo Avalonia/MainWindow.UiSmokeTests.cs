@@ -505,7 +505,7 @@ public partial class MainWindow
             foreach (var visual in addModpackDialog!.GetVisualDescendants())
             {
                 if (visual is Avalonia.Controls.TextBox textBox &&
-                    textBox.Watermark == "Código de instalación")
+                    textBox.Name == "CodeTextBox")
                     modpackCodeInput = textBox;
                 if (visual is Button button && button.Content?.ToString() == "INSTALAR")
                     installModpackButton = button;
