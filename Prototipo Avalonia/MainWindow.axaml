@@ -97,13 +97,13 @@
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
                     CornerRadius="{TemplateBinding CornerRadius}"/>
-            <ContentPresenter Name="PART_ContentPresenter" Grid.Column="0"
-                              Content="{TemplateBinding SelectionBoxItem}"
-                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                              Margin="{TemplateBinding Padding}"
-                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                              IsHitTestVisible="False"/>
+            <ContentControl Name="ContentPresenter" Grid.Column="0"
+                            Content="{TemplateBinding SelectionBoxItem}"
+                            ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                            Margin="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            IsHitTestVisible="False"/>
             <Border Name="DropDownArea" Grid.Column="1" Width="36"
                     HorizontalAlignment="Right"
                     Background="#202932" BorderBrush="#33404D"
@@ -118,7 +118,8 @@
                    MaxHeight="{TemplateBinding MaxDropDownHeight}"
                    PlacementTarget="{Binding #MainBorder}"
                    IsLightDismissEnabled="True"
-                   WindowManagerAddShadowHint="False">
+                   WindowManagerAddShadowHint="False"
+                   InheritsTransform="True">
               <Border Margin="0,5,0,0" Background="#171E25"
                       BorderBrush="#3A4957" BorderThickness="1"
                       CornerRadius="6" Padding="0,3">
