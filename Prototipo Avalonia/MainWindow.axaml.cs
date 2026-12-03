@@ -3516,8 +3516,13 @@ public partial class MainWindow : Window
         OpenPage("Instancias");
         await RefreshInstancesAsync();
     }
-    private void ModpacksNav_Click(object? sender, RoutedEventArgs e)
-        => InstallModpack_Click(sender, e);
+    private async void ModpacksNav_Click(object? sender, RoutedEventArgs e)
+    {
+        if (SettingsPage.IsVisible)
+            await CloseSettingsPageAsync();
+
+        InstallModpack_Click(sender, e);
+    }
     private async void GalleryNav_Click(object? sender, RoutedEventArgs e)
     {
         OpenPage("Galería");
