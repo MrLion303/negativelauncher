@@ -1,6 +1,6 @@
 # Negative Launcher para Linux y macOS
 
-Esta aplicación Avalonia porta Negative Launcher 0.1.1 a Linux y macOS. El launcher WPF original de Windows se conserva en `Negative Client/Negative Client` como referencia visual y funcional; el trabajo parte de `portabilidad-fiel-0.1.1`, basada en `fixes/0.1.1-discord-rich-presence`.
+Esta aplicación Avalonia porta Negative Launcher 1.0.2 a Linux y macOS. El launcher WPF original de Windows se conserva en `Negative Client/Negative Client` como referencia visual y funcional; el trabajo parte de `portabilidad-fiel-0.1.1`, basada inicialmente en `fixes/0.1.1-discord-rich-presence`.
 
 **Para instalarlo y hacer la primera prueba:** consulta [PRUEBA_RAPIDA_LINUX_MACOS.md](../PRUEBA_RAPIDA_LINUX_MACOS.md). La autenticación Microsoft en ambos sistemas requiere un Client ID público autorizado; los datos de cuenta permanecen en el gestor compartido.
 
@@ -22,7 +22,7 @@ El workflow `.github/workflows/compilar-prototipo-multiplataforma.yml` deja úni
 
 ## Estado real de paridad
 
-La compilación de Linux/macOS no significa que el port esté terminado. La interfaz Avalonia sigue siendo una implementación en curso y todavía requiere comparar pantalla por pantalla la distribución, tipografía, fondos, controles, ventanas secundarias y estados del launcher WPF 0.1.1. También deben probarse en Linux y macOS el inicio de sesión Microsoft, la instalación y actualización de modpacks, la preparación y el lanzamiento de Minecraft, y las operaciones de capturas.
+La compilación de Linux/macOS no significa que el port esté terminado. La interfaz Avalonia sigue siendo una implementación en curso y todavía requiere comparar pantalla por pantalla la distribución, tipografía, fondos, controles, ventanas secundarias y estados del launcher WPF 1.0.2. También deben probarse en Linux y macOS el inicio de sesión Microsoft, la instalación y actualización de modpacks, la preparación y el lanzamiento de Minecraft, y las operaciones de capturas.
 
 La aceptación requiere que los launchers de Linux y macOS conserven la apariencia y el comportamiento del launcher actual de Windows, salvo las adaptaciones necesarias de cada plataforma.
 
@@ -71,7 +71,7 @@ El flujo `.github/workflows/publicar-release-multiplataforma.yml` publica manual
 
 1. Abre **Actions → Compilar Negative Launcher para Linux y macOS** y confirma que todos los trabajos hayan terminado en verde.
 2. Copia el ID numérico de esa ejecución y abre **Actions → Publicar release Linux y macOS → Run workflow**.
-3. Introduce ese ID y una etiqueta que coincida con `<Version>` del proyecto, por ejemplo `v0.1.1`. Marca `prerelease` para una compilación preliminar.
+3. Introduce ese ID y una etiqueta que coincida con `<Version>` del proyecto, por ejemplo `v1.0.2`. Marca `prerelease` para una compilación preliminar.
 4. El flujo comprueba la rama, la versión y el contenido de ambos paquetes. Calcula los SHA-256 dentro de la validación, pero adjunta solo los dos launchers.
 
 La release contiene `NegativeLauncher-linux-universal.tar.gz` y `NegativeLauncher-macos-universal.zip`. Las etiquetas existentes no se sobrescriben.
