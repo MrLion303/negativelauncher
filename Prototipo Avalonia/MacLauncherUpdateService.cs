@@ -496,7 +496,10 @@ if [ ! -d "$STAGING" ]; then
 fi
 
 if [ -e "$TARGET" ]; then
-  /bin/mv "$TARGET" "$BACKUP" || { echo backup-failed > "$RESULT"; exit 1; }
+  if ! /bin/mv "$TARGET" "$BACKUP"; then
+    echo backup-failed > "$RESULT"
+    exit 1
+  fi
 fi
 
 if /bin/mv "$STAGING" "$TARGET"; then
