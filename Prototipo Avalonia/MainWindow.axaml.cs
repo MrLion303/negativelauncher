@@ -79,6 +79,10 @@ public partial class MainWindow : Window
     private static readonly HttpClient DeveloperHttpClient = new();
     private static readonly HttpClient UpdateHttpClient = new();
     private string? _latestReleaseDownloadUrl;
+    private string _latestReleaseVersion = string.Empty;
+    private bool _updatePromptShown;
+    private bool _updateOperationRunning;
+    private readonly MacLauncherUpdateService _macLauncherUpdateService = new();
     private readonly List<(string Id, string Type)> _developerVersions = new();
     private bool _developerModeEnabled;
     private bool _developerVersionsLoaded;
@@ -652,19 +656,21 @@ public partial class MainWindow : Window
                 ? name.GetString() ?? string.Empty : string.Empty;
             string releaseTag = release.TryGetProperty("tag_name", out var tag)
                 ? tag.GetString() ?? string.Empty : string.Empty;
-            Version? latestVersion = LauncherReleaseService.ExtractVersion(releaseName) ?? LauncherReleaseService.ExtractVersion(releaseTag);
-            Version currentVersion = typeof(MainWindow).Assembly.GetName().Version ?? new Version(1, 0, 2, 0);
+            Version? latestVersion = LauncherReleaseService.ExtractVersion(releaseName)
+                ?? LauncherReleaseService.ExtractVersion(releaseTag);
+            Version currentVersion = typeof(MainWindow).Assembly.GetName().Version
+                ?? new Version(1, 0, 2, 0);
 
             if (latestVersion is null || latestVersion <= currentVersion)
                 return;
 
-            string? downloadUrl = null;
             string[] compatibleAssetNames = LauncherReleaseService.GetCompatibleReleaseAssetNames(
                 OperatingSystem.IsLinux(),
                 System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture);
+            string? downloadUrl = null;
+
             if (release.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
             {
-                // Buscar el paquete Linux exacto de esta arquitectura, sin depender del orden de subida.
                 foreach (string preferredAssetName in compatibleAssetNames)
                 {
                     foreach (JsonElement asset in assets.EnumerateArray())
@@ -689,18 +695,37 @@ public partial class MainWindow : Window
                 }
             }
 
-            // No mostrar una actualización si la release no incluye un paquete para esta
-            // arquitectura Linux. Abrir una página genérica podría llevar al usuario a
-            // descargar un instalador de Windows o un paquete incompatible.
-            if (string.IsNullOrWhiteSpace(downloadUrl))
+            if (string.IsNullOrWhiteSpace(downloadUrl) ||
+                !Uri.TryCreate(downloadUrl, UriKind.Absolute, out Uri? assetUri) ||
+                assetUri.Scheme != Uri.UriSchemeHttps ||
+                !string.Equals(assetUri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
+            {
+                _latestReleaseDownloadUrl = null;
+                _latestReleaseVersion = string.Empty;
+                UpdateAvailableBorder.IsVisible = false;
                 return;
+            }
 
-            _latestReleaseDownloadUrl = downloadUrl;
-            UpdateAvailableText.Text = "Hay una actualización del cliente disponible!";
+            _latestReleaseDownloadUrl = assetUri.AbsoluteUri;
+            _latestReleaseVersion = latestVersion.ToString(3);
+            UpdateAvailableText.Text = OperatingSystem.IsMacOS()
+                ? $"Hay una actualización de Negative Client ({_latestReleaseVersion}) disponible. Haz clic para descargarla e instalarla."
+                : $"Hay una actualización de Negative Client ({_latestReleaseVersion}) disponible. Haz clic para descargar el paquete.";
+            UpdateAvailableBorder.ToolTip.Tip = OperatingSystem.IsMacOS()
+                ? $"Descargar e instalar la versión {_latestReleaseVersion}"
+                : $"Descargar la versión {_latestReleaseVersion}";
             UpdateAvailableBorder.IsVisible = true;
+
+            // Main pregunta al detectar la actualización y deja el aviso visible si se rechaza.
+            if (OperatingSystem.IsMacOS() && !_updatePromptShown)
+            {
+                _updatePromptShown = true;
+                await PromptForMacLauncherUpdateAsync();
+            }
         }
-        catch
+        catch (Exception ex)
         {
+            LauncherDiagnostics.WriteException("CheckForLauncherUpdateAsync: no se pudo comprobar la versión nueva.", ex);
             // La comprobación es opcional; si GitHub no responde, el launcher sigue funcionando.
         }
     }
@@ -711,10 +736,16 @@ public partial class MainWindow : Window
             string.IsNullOrWhiteSpace(_latestReleaseDownloadUrl))
             return;
 
+        if (OperatingSystem.IsMacOS())
+        {
+            await PromptForMacLauncherUpdateAsync();
+            return;
+        }
+
         try
         {
             if (!Uri.TryCreate(_latestReleaseDownloadUrl, UriKind.Absolute, out Uri? updateUri) ||
-                (updateUri.Scheme != Uri.UriSchemeHttps && updateUri.Scheme != Uri.UriSchemeHttp))
+                updateUri.Scheme != Uri.UriSchemeHttps)
             {
                 throw new InvalidOperationException("La dirección de actualización no es válida.");
             }
@@ -724,11 +755,144 @@ public partial class MainWindow : Window
                 throw new InvalidOperationException("No se pudo acceder al servicio de enlaces del sistema.");
 
             await topLevel.Launcher.LaunchUriAsync(updateUri);
+            HeaderStatus.Text = "Se abrió la descarga del paquete compatible. En Linux, extrae el paquete y reemplaza la aplicación actual.";
         }
         catch (Exception ex)
         {
             LauncherDiagnostics.WriteException("UpdateAvailable_Click: falló una operación.", ex);
-            HeaderStatus.Text = "No se pudo abrir la página de actualización: " + ex.Message;
+            HeaderStatus.Text = "No se pudo abrir la descarga: " + ex.Message;
+        }
+    }
+
+    private async Task PromptForMacLauncherUpdateAsync()
+    {
+        if (!OperatingSystem.IsMacOS() ||
+            _updateOperationRunning ||
+            string.IsNullOrWhiteSpace(_latestReleaseDownloadUrl) ||
+            string.IsNullOrWhiteSpace(_latestReleaseVersion))
+        {
+            return;
+        }
+
+        if (_runningGameProcess is not null)
+        {
+            try
+            {
+                if (!_runningGameProcess.HasExited)
+                {
+                    await ShowInformationAsync(
+                        "Minecraft está abierto",
+                        "Cierra Minecraft antes de actualizar Negative Client.");
+                    return;
+                }
+            }
+            catch
+            {
+                await ShowInformationAsync(
+                    "Minecraft está abierto",
+                    "Cierra Minecraft antes de actualizar Negative Client.");
+                return;
+            }
+        }
+
+        bool confirmed = await ShowConfirmationAsync(
+            "Actualizar Negative Client",
+            $"Hay una actualización de Negative Client disponible ({_latestReleaseVersion}).\n\n" +
+            "Se descargará el paquete universal de macOS, se comprobará que corresponde a esta versión y se reemplazará la aplicación actual. " +
+            "Negative Client se cerrará y volverá a abrir con la actualización.\n\n¿Quieres continuar?");
+        if (!confirmed)
+            return;
+
+        _updateOperationRunning = true;
+        UpdateAvailableBorder.IsEnabled = false;
+        Window? progressWindow = null;
+        TextBlock? statusText = null;
+        ProgressBar? progressBar = null;
+
+        try
+        {
+            progressBar = new ProgressBar
+            {
+                Height = 16,
+                Minimum = 0,
+                Maximum = 100,
+                IsIndeterminate = true
+            };
+            statusText = new TextBlock
+            {
+                Text = "Preparando la descarga...",
+                FontSize = 13,
+                Foreground = Brushes.White,
+                Margin = new Thickness(0, 0, 0, 15),
+                TextWrapping = TextWrapping.Wrap
+            };
+            progressWindow = new Window
+            {
+                Title = "Actualizando Negative Client",
+                Width = 430,
+                Height = 155,
+                CanResize = false,
+                ShowInTaskbar = false,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Background = new SolidColorBrush(Color.Parse("#181C22")),
+                Foreground = Brushes.White,
+                Content = new StackPanel
+                {
+                    Margin = new Thickness(22),
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                    Children = { statusText, progressBar }
+                }
+            };
+            progressWindow.Show(this);
+
+            await FlushSettingsAutoSaveAsync();
+
+            var progress = new Progress<int>(percentage =>
+            {
+                if (progressWindow is null || !progressWindow.IsVisible ||
+                    statusText is null || progressBar is null)
+                {
+                    return;
+                }
+
+                int safePercentage = Math.Clamp(percentage, 0, 100);
+                progressBar.IsIndeterminate = false;
+                progressBar.Value = safePercentage;
+                statusText.Text = $"Descargando actualización... {safePercentage}%";
+            });
+
+            PreparedMacLauncherUpdate preparedUpdate =
+                await _macLauncherUpdateService.DownloadAndPrepareAsync(
+                    _latestReleaseDownloadUrl,
+                    _latestReleaseVersion,
+                    progress);
+
+            if (statusText is not null)
+                statusText.Text = "Descarga verificada. Preparando el reemplazo de la aplicación...";
+            if (progressBar is not null)
+                progressBar.IsIndeterminate = true;
+
+            await _macLauncherUpdateService.StartInstallAfterShutdownAsync(
+                preparedUpdate,
+                Environment.ProcessId);
+
+            // El proceso auxiliar ya está esperando al cierre de este proceso.
+            progressWindow.Close();
+            Close();
+        }
+        catch (Exception ex)
+        {
+            LauncherDiagnostics.WriteException("PromptForMacLauncherUpdateAsync: no se pudo instalar la actualización.", ex);
+            if (progressWindow?.IsVisible == true)
+                progressWindow.Close();
+
+            UpdateAvailableBorder.IsEnabled = true;
+            _updateOperationRunning = false;
+            await ShowInformationAsync(
+                "No se pudo actualizar Negative Client",
+                "Negative Client seguirá con la versión actual.\n\n" +
+                ex.Message +
+                "\n\nComprueba que la aplicación esté en una carpeta donde tengas permisos para reemplazarla.");
         }
     }
 
