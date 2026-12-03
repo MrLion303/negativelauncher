@@ -4943,7 +4943,15 @@ public partial class MainWindow : Window
         return await dialog.ShowDialog<bool>(this);
     }
     private async void SettingsNav_Click(object? sender, RoutedEventArgs e)
-        => await OpenSettingsPageAsync();
+    {
+        if (SettingsPage.IsVisible)
+        {
+            await CloseSettingsPageAsync();
+            return;
+        }
+
+        await OpenSettingsPageAsync();
+    }
 
     private async Task OpenSettingsPageAsync(bool showAccounts = false)
     {
@@ -4983,6 +4991,9 @@ public partial class MainWindow : Window
     }
 
     private async void SettingsPageClose_Click(object? sender, RoutedEventArgs e)
+        => await CloseSettingsPageAsync();
+
+    private async Task CloseSettingsPageAsync()
     {
         try
         {
