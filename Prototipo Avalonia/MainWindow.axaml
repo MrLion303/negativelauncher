@@ -400,7 +400,7 @@
               <TextBlock x:Name="GameStatus" Text="Negative Client listo" Foreground="#9DA5AE" FontSize="12" HorizontalAlignment="Center" Margin="0,12,0,0" TextWrapping="Wrap" MaxWidth="620"/>
             </StackPanel>
             <TextBlock x:Name="InstancePlaytimeText" Grid.RowSpan="2" ZIndex="35" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,78,34" Foreground="#AEB8C2" FontSize="10" FontWeight="Normal" Text="Tiempo jugado: 0 d  00 h  00 min" IsVisible="False" IsHitTestVisible="False"/>
-            <Button x:Name="HomeInstanceOptionsButton" Grid.RowSpan="2" ZIndex="35" Width="46" Height="46" CornerRadius="7" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,18" Content="⚙" FontSize="19" Background="#C51A2027" Foreground="White" BorderBrush="#46515C" BorderThickness="1" IsVisible="False" ToolTip.Tip="Opciones de la instalación" Click="OpenInstanceOptions_Click"/>
+            <Button x:Name="HomeInstanceOptionsButton" Grid.RowSpan="2" ZIndex="35" Width="46" Height="46" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,18" Content="⚙" FontSize="19" Background="#C51A2027" Foreground="White" BorderBrush="#46515C" BorderThickness="1" IsVisible="False" ToolTip.Tip="Opciones de la instalación" Click="OpenInstanceOptions_Click"/>
             <StackPanel IsVisible="False">
               <TextBlock x:Name="HomeInstanceCount" Text="0"/>
               <TextBlock x:Name="HomeRam" Text="4096 MB"/>
