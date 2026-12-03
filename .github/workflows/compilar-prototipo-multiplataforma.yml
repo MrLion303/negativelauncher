@@ -978,6 +978,20 @@ jobs:
               'Width="16" Height="16"',
               'Background="#1D252D"',
               'Stroke="#7BE7F6"',
+              'Name="CircleBorder"',
+              'Name="OperationButtonBody"',
+              'Name="PlayGlowBorder"',
+              'DoubleTransition Property="Opacity" Duration="0:0:0.16"',
+              'Button.window-control',
+              'Button.login-window-control',
+              'Name="MainBorder"',
+              'Name="DropDownArea"',
+              'Name="PART_Popup"',
+              'Name="PART_ItemsPresenter"',
+              'ComboBoxItem:selected',
+              'ComboBoxItem:pointerover',
+              'ScrollBar:vertical',
+              'ScrollBar:horizontal',
           ):
               if token not in port_xaml_text:
                   print("Los botones de operación y filtros del modo desarrollador deben coincidir con Main.")
