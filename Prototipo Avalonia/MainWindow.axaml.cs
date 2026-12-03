@@ -3704,6 +3704,7 @@ public partial class MainWindow : Window
             LauncherDiagnostics.WriteException("RefreshGalleryAsync: falló una operación.", ex);
             GalleryMessage.Text = "No se pudo cargar la galería: " + ex.Message;
             GalleryMessage.IsVisible = true;
+            GalleryEmptyPanel.IsVisible = true;
             GalleryEmpty.IsVisible = true;
         }
 
@@ -3893,10 +3894,9 @@ public partial class MainWindow : Window
         }
 
         int count = visible.Count;
+        GalleryEmptyPanel.IsVisible = count == 0;
         GalleryEmpty.IsVisible = count == 0;
-        GalleryEmpty.Text = count == 0
-            ? (_galleryItems.Count == 0 ? "Todavía no hay capturas." : "No hay capturas que coincidan con estos filtros.")
-            : string.Empty;
+        GalleryEmpty.Text = "No hay capturas que coincidan con los filtros.";
         GalleryMessage.IsVisible = false;
         GalleryCountText.Text = $"{count} capturas";
         GallerySelectionButton.Content = _gallerySelectionMode ? "CANCELAR SELECCIÓN" : "SELECCIONAR";
