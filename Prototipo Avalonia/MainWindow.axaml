@@ -163,6 +163,108 @@
     <Style Selector="ComboBoxItem:selected /template/ Border#ItemBorder">
       <Setter Property="Background" Value="#31414E"/>
     </Style>
+    <Style Selector="RepeatButton.scrollbar-page-button">
+      <Setter Property="Background" Value="#10161C"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}"/>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RepeatButton.scrollbar-line-button">
+      <Setter Property="Background" Value="#171E25"/>
+      <Setter Property="Foreground" Value="#AEB9C2"/>
+      <Setter Property="BorderBrush" Value="#2F3A44"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="FontSize" Value="8"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="ButtonBody" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RepeatButton.scrollbar-line-button:pointerover /template/ Border#ButtonBody">
+      <Setter Property="Background" Value="#26313B"/>
+    </Style>
+    <Style Selector="RepeatButton.scrollbar-line-button:pressed /template/ Border#ButtonBody">
+      <Setter Property="Background" Value="#31404C"/>
+    </Style>
+    <Style Selector="Thumb.scrollbar-thumb">
+      <Setter Property="Background" Value="#465563"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="ThumbBody" Margin="2" Background="{TemplateBinding Background}" CornerRadius="4"/>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Thumb.scrollbar-thumb:pointerover /template/ Border#ThumbBody">
+      <Setter Property="Background" Value="#5B6C7B"/>
+    </Style>
+    <Style Selector="Thumb.scrollbar-thumb:pressed /template/ Border#ThumbBody">
+      <Setter Property="Background" Value="#58D0E3"/>
+    </Style>
+    <Style Selector="ScrollBar:vertical">
+      <Setter Property="Width" Value="13"/>
+      <Setter Property="Background" Value="#10161C"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid Background="#10161C" VerticalAlignment="Stretch" ClipToBounds="False">
+            <Track Name="PART_Track" VerticalAlignment="Stretch" Orientation="Vertical"
+                   IsDirectionReversed="True" Minimum="{TemplateBinding Minimum}"
+                   Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}"
+                   ViewportSize="{TemplateBinding ViewportSize}">
+              <Track.DecreaseButton>
+                <RepeatButton Name="PART_PageUpButton" Classes="scrollbar-page-button"/>
+              </Track.DecreaseButton>
+              <Track.Thumb>
+                <Thumb Classes="scrollbar-thumb" MinHeight="28"/>
+              </Track.Thumb>
+              <Track.IncreaseButton>
+                <RepeatButton Name="PART_PageDownButton" Classes="scrollbar-page-button"/>
+              </Track.IncreaseButton>
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ScrollBar:horizontal">
+      <Setter Property="Width" Value="Auto"/>
+      <Setter Property="Height" Value="13"/>
+      <Setter Property="Background" Value="#10161C"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid Background="#10161C" ColumnDefinitions="16,*,16">
+            <RepeatButton Name="PART_LineUpButton" Grid.Column="0" Content="◀"
+                          Classes="scrollbar-line-button"/>
+            <Track Name="PART_Track" Grid.Column="1" Orientation="Horizontal"
+                   IsDirectionReversed="False" Minimum="{TemplateBinding Minimum}"
+                   Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}"
+                   ViewportSize="{TemplateBinding ViewportSize}">
+              <Track.DecreaseButton>
+                <RepeatButton Name="PART_PageUpButton" Classes="scrollbar-page-button"/>
+              </Track.DecreaseButton>
+              <Track.Thumb>
+                <Thumb Classes="scrollbar-thumb" MinWidth="28"/>
+              </Track.Thumb>
+              <Track.IncreaseButton>
+                <RepeatButton Name="PART_PageDownButton" Classes="scrollbar-page-button"/>
+              </Track.IncreaseButton>
+            </Track>
+            <RepeatButton Name="PART_LineDownButton" Grid.Column="2" Content="▶"
+                          Classes="scrollbar-line-button"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
     <Style Selector="CheckBox">
       <Setter Property="Foreground" Value="#E6E9EC"/>
       <Setter Property="FontSize" Value="13"/>
