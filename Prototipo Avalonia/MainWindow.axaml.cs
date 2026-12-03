@@ -2865,7 +2865,7 @@ public partial class MainWindow : Window
         if (AccountModeDescriptionText is not null)
         {
             AccountModeDescriptionText.Text = offlineMode
-                ? "Usa un perfil local sin iniciar sesión en Microsoft."
+                ? "Perfil local para iniciar Minecraft sin autenticación Microsoft. Los servidores con online-mode seguirán exigiendo una cuenta autenticada."
                 : "Usa la autenticación oficial de Microsoft / Minecraft Java.";
             AccountModeDescriptionText.IsVisible = true;
         }
