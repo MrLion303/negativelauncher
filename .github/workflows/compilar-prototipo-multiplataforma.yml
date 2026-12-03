@@ -1069,7 +1069,7 @@ jobs:
           DESKTOP_INSTALLER
           chmod +x "$DIR/instalar-acceso-escritorio.sh"
           cat > "$DIR/LEEME.txt" <<'README'
-          Negative Launcher 0.1.1 — Linux
+          Negative Launcher 1.0.2 — Linux
 
           INICIO
           1. Extrae el paquete completo en una carpeta permanente.
