@@ -815,7 +815,7 @@ jobs:
                       control_property_differences.append(
                           f"{reference_name}.{property_name}: WPF={reference_value!r}, Linux={port_value!r}"
                       )
-          if 'Watermark=' in port_named_controls["OfflineUsernameBox"].attrib:
+          if "Watermark" in port_named_controls["OfflineUsernameBox"].attrib:
               control_property_differences.append("OfflineUsernameBox.Watermark: Avalonia muestra un texto de ayuda que no existe en Main")
           if 'Text="No hay capturas que coincidan con los filtros."' not in reference_xaml_text or 'Text="No hay capturas que coincidan con los filtros."' not in port_xaml_text:
               control_property_differences.append("El estado vacío de Galería debe usar el texto exacto de Main")
