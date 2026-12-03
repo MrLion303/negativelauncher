@@ -29,7 +29,7 @@ permissions:
 
 # Si hay varios commits seguidos, conservar solo la compilación del estado más reciente.
 concurrency:
-  group: desktop-port-${{ github.ref }}
+  group: desktop-port-v2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
