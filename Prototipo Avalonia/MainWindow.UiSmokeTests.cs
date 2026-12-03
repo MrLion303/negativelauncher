@@ -673,7 +673,36 @@ public partial class MainWindow
             RequireUiSmokeCondition(
                 SettingsPage.IsVisible && SettingsPage.Parent is not null,
                 "el contenido de Configuración está integrado en la ventana principal");
+            RequireUiSmokeCondition(
+                ConfigurationTabContent.IsVisible &&
+                !AccountsTabContent.IsVisible &&
+                Math.Abs(ConfigurationTabContent.MaxWidth - 820) < 0.1 &&
+                Math.Abs(AccountsTabContent.MaxWidth - 820) < 0.1 &&
+                SettingsConfigurationTabButton.Classes.Contains("selected") &&
+                !SettingsAccountsTabButton.Classes.Contains("selected"),
+                "la pestaña Configuración inicia seleccionada y ambas pestañas conservan el ancho de 820 px de Main");
             await CaptureDesktopUiSmokeScreenshotAsync(this, "settings.png");
+
+            SettingsAccountsTabButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await WaitForUiSmokeConditionAsync(
+                () => AccountsTabContent.IsVisible && !ConfigurationTabContent.IsVisible,
+                TimeSpan.FromSeconds(5),
+                "cambiar a la pestaña Cuentas dentro de Ajustes");
+            RequireUiSmokeCondition(
+                SettingsAccountsTabButton.Classes.Contains("selected") &&
+                !SettingsConfigurationTabButton.Classes.Contains("selected"),
+                "el indicador visual sigue la pestaña Cuentas seleccionada");
+            await CaptureDesktopUiSmokeScreenshotAsync(this, "settings-accounts.png");
+
+            SettingsConfigurationTabButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await WaitForUiSmokeConditionAsync(
+                () => ConfigurationTabContent.IsVisible && !AccountsTabContent.IsVisible,
+                TimeSpan.FromSeconds(5),
+                "volver a la pestaña Configuración dentro de Ajustes");
+            RequireUiSmokeCondition(
+                SettingsConfigurationTabButton.Classes.Contains("selected") &&
+                !SettingsAccountsTabButton.Classes.Contains("selected"),
+                "el indicador visual vuelve a la pestaña Configuración");
 
             RequireUiSmokeCondition(
                 CleanupModpackCacheButton.IsVisible &&
