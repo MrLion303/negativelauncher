@@ -835,6 +835,14 @@ jobs:
               'FontSize" Value="13"',
               'FontWeight" Value="SemiBold"',
               'CornerRadius" Value="6,6,0,0"',
+              'Style Selector="Button.settings-action"',
+              'Padding" Value="14,0"',
+              'Style Selector="RadioButton:pointerover /template/ Ellipse#Ring"',
+              'Style Selector="RadioButton:checked /template/ Ellipse#Dot"',
+              'x:Name="RamSlider" Classes="settings-slider"',
+              'Thumb.settings-slider-thumb',
+              'ThumbBody" Width="14" Height="14"',
+              'x:Name="OfflineUsernameInput" Watermark="Nombre de Minecraft (3–16 caracteres)" Height="34"',
           )
           missing_settings_visual = [
               token for token in avalonia_settings_tokens
@@ -1345,6 +1353,15 @@ jobs:
         env:
           NEGATIVE_LAUNCHER_TARGET_RID: ${{ matrix.rid }}
         run: bash scripts/ci/smoke-macos-ui.sh
+
+      - name: Guardar capturas del recorrido gráfico macOS
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NegativeLauncher-macOS-UI-${{ matrix.rid }}
+          path: ${{ runner.temp }}/negative-launcher-ui-screenshots-${{ matrix.rid }}/*.png
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Guardar artefacto macOS universal
         if: matrix.upload_artifact
