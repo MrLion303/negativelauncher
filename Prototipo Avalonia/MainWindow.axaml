@@ -396,6 +396,7 @@
               <Button x:Name="HomePlayButton" Classes="play-button" Content="JUGAR" Click="PlayMainButton_Click" IsEnabled="False" Margin="0,0,0,0"/>
               <TextBlock x:Name="GameStatus" Text="Negative Client listo" Foreground="#9DA5AE" FontSize="12" HorizontalAlignment="Center" Margin="0,12,0,0" TextWrapping="Wrap" MaxWidth="620"/>
             </StackPanel>
+            <TextBlock x:Name="InstancePlaytimeText" Grid.RowSpan="2" ZIndex="35" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,78,34" Foreground="#AEB8C2" FontSize="10" FontWeight="Normal" Text="Tiempo jugado: 0 d  00 h  00 min" IsVisible="False" IsHitTestVisible="False"/>
             <Button x:Name="HomeInstanceOptionsButton" Grid.RowSpan="2" ZIndex="35" Width="46" Height="46" CornerRadius="7" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,20,18" Content="⚙" FontSize="19" Background="#C51A2027" Foreground="White" BorderBrush="#46515C" BorderThickness="1" IsVisible="False" ToolTip.Tip="Opciones de la instalación" Click="OpenInstanceOptions_Click"/>
             <StackPanel IsVisible="False">
               <TextBlock x:Name="HomeInstanceCount" Text="0"/>
@@ -566,8 +567,8 @@
                 </StackPanel>
               </Border>
               <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                  <StackPanel Margin="28,22,28,30" Spacing="0" MaxWidth="604" HorizontalAlignment="Center">
-                    <StackPanel x:Name="AccountsTabContent" Spacing="0" MaxWidth="604" HorizontalAlignment="Stretch">
+                  <StackPanel Margin="28,22,28,30" Spacing="0" HorizontalAlignment="Center">
+                    <StackPanel x:Name="AccountsTabContent" Spacing="0" MaxWidth="820" HorizontalAlignment="Stretch">
                     <TextBlock Text="TIPO DE CUENTA" Foreground="#7D8792" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,8"/>
                     <Border Background="#151A20" BorderBrush="#292F36" BorderThickness="1" CornerRadius="8" Padding="18">
                       <StackPanel Spacing="8">
@@ -582,87 +583,95 @@
                       <ComboBoxItem Content="Premium · Microsoft" Tag="premium"/>
                       <ComboBoxItem Content="No premium · Perfil local" Tag="offline"/>
                     </ComboBox>
-                    <TextBlock x:Name="MicrosoftAccountsHeading" Text="MICROSOFT / MINECRAFT JAVA" Foreground="#7D8792" FontSize="11" FontWeight="SemiBold" Margin="0,24,0,8"/>
-                    <Border Background="#191F26" BorderBrush="#303841" BorderThickness="1" CornerRadius="8" Padding="18"><StackPanel x:Name="AccountsSettingsPanel" IsVisible="True" Spacing="18">
-                <Grid ColumnDefinitions="*,Auto">
-                  <StackPanel Spacing="6">
-                    <TextBlock Text="Cuentas Microsoft" Foreground="White" FontSize="18" FontWeight="SemiBold"/>
-                    <TextBlock Text="Puedes agregar hasta 3 cuentas y elegir cuál usará el botón JUGAR." Foreground="#8D97A2" FontSize="12" Margin="0,6,18,0" TextWrapping="Wrap"/>
-                  </StackPanel>
-                  <Border x:Name="AccountOverallStateBadge" Grid.Column="1" Background="#803A3A" CornerRadius="14" Padding="10,5" VerticalAlignment="Top">
-                    <TextBlock x:Name="AccountOverallStateText" Text="NO CONECTADO" Foreground="White" FontSize="10" FontWeight="Bold"/>
-                  </Border>
-                </Grid>
-                <StackPanel x:Name="PremiumAccountsPanel" Spacing="0">
-                  <ListBox x:Name="AccountsList" Height="210" Margin="0,18,0,0" Background="#11161C" Foreground="White" BorderBrush="#303841" BorderThickness="1" SelectionChanged="AccountsList_SelectionChanged">
-                    <ListBox.ItemTemplate>
-                      <DataTemplate x:DataType="models:MicrosoftAccountInfo">
-                        <Grid Margin="6,5" ColumnDefinitions="56,*">
-                          <Border Grid.Column="0" Width="48" Height="48" CornerRadius="5" Background="#252C34" VerticalAlignment="Center">
-                            <Grid>
-                              <TextBlock Text="?" Foreground="#89939E" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                              <Image Source="{Binding SkinTexturePath, Converter={StaticResource MinecraftSkinFaceConverter}}" Width="48" Height="48" Stretch="Fill" RenderOptions.BitmapInterpolationMode="None"/>
-                              <Image Source="{Binding SkinTexturePath, Converter={StaticResource MinecraftSkinHatConverter}}" Width="48" Height="48" Stretch="Fill" RenderOptions.BitmapInterpolationMode="None"/>
-                            </Grid>
+                    <StackPanel x:Name="PremiumAccountsPanel" Spacing="0">
+                      <TextBlock x:Name="MicrosoftAccountsHeading" Text="MICROSOFT / MINECRAFT JAVA" Foreground="#7D8792" FontSize="11" FontWeight="SemiBold" Margin="0,24,0,8"/>
+                      <Border Background="#151A20" BorderBrush="#292F36" BorderThickness="1" CornerRadius="8" Padding="18">
+                        <StackPanel x:Name="AccountsSettingsPanel" Spacing="0">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="6">
+                              <TextBlock Text="Cuentas Microsoft" Foreground="White" FontSize="18" FontWeight="SemiBold"/>
+                              <TextBlock Text="Puedes agregar hasta 3 cuentas y elegir cuál usará el botón JUGAR." Foreground="#8D97A2" FontSize="12" Margin="0,6,18,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Border x:Name="AccountOverallStateBadge" Grid.Column="1" Background="#803A3A" CornerRadius="14" Padding="10,5" VerticalAlignment="Top">
+                              <TextBlock x:Name="AccountOverallStateText" Text="NO CONECTADO" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                            </Border>
+                          </Grid>
+                          <ListBox x:Name="AccountsList" Height="210" Margin="0,18,0,0" Background="#11161C" Foreground="White" BorderBrush="#303841" BorderThickness="1" SelectionChanged="AccountsList_SelectionChanged">
+                            <ListBox.ItemTemplate>
+                              <DataTemplate x:DataType="models:MicrosoftAccountInfo">
+                                <Grid Margin="6,5" ColumnDefinitions="56,*">
+                                  <Border Grid.Column="0" Width="48" Height="48" CornerRadius="5" Background="#252C34" VerticalAlignment="Center">
+                                    <Grid>
+                                      <TextBlock Text="?" Foreground="#89939E" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                      <Image Source="{Binding SkinTexturePath, Converter={StaticResource MinecraftSkinFaceConverter}}" Width="48" Height="48" Stretch="Fill" RenderOptions.BitmapInterpolationMode="None"/>
+                                      <Image Source="{Binding SkinTexturePath, Converter={StaticResource MinecraftSkinHatConverter}}" Width="48" Height="48" Stretch="Fill" RenderOptions.BitmapInterpolationMode="None"/>
+                                    </Grid>
+                                  </Border>
+                                  <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="White" FontSize="13" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                </Grid>
+                              </DataTemplate>
+                            </ListBox.ItemTemplate>
+                          </ListBox>
+                          <Grid Margin="0,12,0,0" ColumnDefinitions="90,*" RowDefinitions="Auto,Auto">
+                            <TextBlock Text="Usuario" Foreground="#78838E" FontSize="12"/>
+                            <TextBlock Grid.Column="1" x:Name="MicrosoftUsernameText" Text="—" Foreground="#E6E9EC" FontSize="12"/>
+                            <TextBlock Grid.Row="1" Text="UUID" Foreground="#78838E" FontSize="12" Margin="0,7,0,0"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="MicrosoftUuidText" Text="—" Foreground="#E6E9EC" FontSize="12" Margin="0,7,0,0"/>
+                          </Grid>
+                          <TextBlock x:Name="AccountStatus" Text="Cargando cuentas…" Foreground="#9EA7B1" FontSize="12" Margin="2,10,0,0" TextWrapping="Wrap"/>
+                          <WrapPanel HorizontalAlignment="Right" Margin="0,16,0,0">
+                            <Button x:Name="AddMicrosoftAccountButton" Content="AÑADIR CUENTA" Width="120" Height="38" Background="#287A8D" Margin="0,0,8,8" Click="AddMicrosoftAccount_Click"/>
+                            <Button x:Name="UseSelectedAccountButton" Content="USAR ESTA CUENTA" Width="135" Height="38" Margin="0,0,8,8" Click="UseSelectedAccount_Click"/>
+                            <Button x:Name="ReauthenticateAccountButton" Content="VOLVER A INICIAR SESIÓN" Width="165" Height="38" Margin="0,0,8,8" Click="ReauthenticateSelectedAccount_Click"/>
+                            <Button x:Name="SignOutAccountButton" Content="CERRAR SESIÓN" Width="120" Height="38" Background="#49373A" Margin="0,0,0,8" Click="SignOutSelectedAccount_Click"/>
+                          </WrapPanel>
+                          <Button x:Name="UseMicrosoftModeButton" Content="USAR CUENTA MICROSOFT" Width="180" Height="38" HorizontalAlignment="Right" IsVisible="False" Click="UseMicrosoftMode_Click" Padding="12,8"/>
+                          <Border x:Name="AccountDetailsPanel" IsVisible="False"/>
+                          <Border x:Name="SelectedAccountStateBadge" IsVisible="False">
+                            <TextBlock x:Name="SelectedAccountStateText" Text="NO CONECTADO"/>
                           </Border>
-                          <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="White" FontSize="13" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                        </Grid>
-                      </DataTemplate>
-                    </ListBox.ItemTemplate>
-                  </ListBox>
-                  <Grid Margin="0,12,0,0" ColumnDefinitions="90,*" RowDefinitions="Auto,Auto">
-                    <TextBlock Text="Usuario" Foreground="#78838E" FontSize="12"/>
-                    <TextBlock Grid.Column="1" x:Name="MicrosoftUsernameText" Text="—" Foreground="#E6E9EC" FontSize="12"/>
-                    <TextBlock Grid.Row="1" Text="UUID" Foreground="#78838E" FontSize="12" Margin="0,7,0,0"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="MicrosoftUuidText" Text="—" Foreground="#E6E9EC" FontSize="12" Margin="0,7,0,0"/>
-                  </Grid>
-                  <TextBlock x:Name="AccountStatus" Text="Cargando cuentas…" Foreground="#9EA7B1" FontSize="12" Margin="2,10,0,0" TextWrapping="Wrap"/>
-                  <WrapPanel HorizontalAlignment="Right" Margin="0,16,0,0">
-                    <Button x:Name="AddMicrosoftAccountButton" Content="AÑADIR CUENTA" Width="120" Height="38" Background="#287A8D" Margin="0,0,8,8" Click="AddMicrosoftAccount_Click"/>
-                    <Button x:Name="UseSelectedAccountButton" Content="USAR ESTA CUENTA" Width="135" Height="38" Margin="0,0,8,8" Click="UseSelectedAccount_Click"/>
-                    <Button x:Name="ReauthenticateAccountButton" Content="VOLVER A INICIAR SESIÓN" Width="165" Height="38" Margin="0,0,8,8" Click="ReauthenticateSelectedAccount_Click"/>
-                    <Button x:Name="SignOutAccountButton" Content="CERRAR SESIÓN" Width="120" Height="38" Background="#49373A" Margin="0,0,0,8" Click="SignOutSelectedAccount_Click"/>
-                  </WrapPanel>
-                </StackPanel>
-                
-                <StackPanel Spacing="0">
-                  
-                  <StackPanel x:Name="OfflineAccountSettingsPanel" IsVisible="False" Spacing="18">
-                  <TextBlock Text="Nombre del perfil sin conexión" FontWeight="SemiBold"/>
-                  <TextBox x:Name="OfflineUsernameInput" Watermark="Nombre de Minecraft (3–16 caracteres)"/>
-                  <TextBlock Text="Modelo de skin" FontWeight="SemiBold"/>
-                  <ComboBox x:Name="OfflineSkinModelComboBox" SelectedIndex="0" HorizontalAlignment="Left" MinWidth="210">
-                    <ComboBoxItem Content="Clásico (brazos normales)" Tag="wide"/>
-                    <ComboBoxItem Content="Delgado (brazos slim)" Tag="slim"/>
-                  </ComboBox>
-                  <TextBlock Text="Skin PNG del perfil local" FontWeight="SemiBold"/>
-                  <Border Background="#10151A" BorderBrush="#303841" BorderThickness="1" CornerRadius="8" Padding="12" HorizontalAlignment="Left">
-                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                      <Border Width="100" Height="100" Background="#20262D" CornerRadius="6" Padding="4">
-                        <Image x:Name="OfflineSkinPreviewImage" Stretch="Uniform" IsVisible="False"/>
+                        </StackPanel>
                       </Border>
-                      <TextBlock x:Name="OfflineSkinPreviewFallbackText" Text="Sin vista previa de skin" Width="130" VerticalAlignment="Center" Foreground="#8D99A5" FontSize="12" TextWrapping="Wrap"/>
                     </StackPanel>
-                  </Border>
-                  <TextBlock x:Name="OfflineSkinPathLabel" Text="Se usará la skin guardada actualmente." FontSize="11" Foreground="#8D99A5" TextWrapping="Wrap"/>
-                  <WrapPanel>
-                    <Button Content="Elegir skin…" Click="BrowseOfflineSkin_Click" Padding="12,7" Margin="0,0,8,8"/>
-                    <Button Content="Quitar skin personalizada" Click="RemoveOfflineSkin_Click" Padding="12,7" Margin="0,0,8,8"/>
-                  </WrapPanel>
-                  <TextBlock Text="Este perfil permite probar el juego sin iniciar sesión en Microsoft. No sirve para entrar a servidores que exijan una cuenta premium." FontSize="11" Foreground="#8D99A5" TextWrapping="Wrap"/>
-                  <TextBlock x:Name="OfflineProfileStatus" IsVisible="False" TextWrapping="Wrap" FontSize="11"/>
-                  <Button Content="Guardar cambios" Click="SaveOfflineProfile_Click" HorizontalAlignment="Left" Padding="12,7" Margin="0,8,0,0"/>
-                </StackPanel>
-                  <Button x:Name="UseMicrosoftModeButton" Content="USAR CUENTA MICROSOFT" Width="180" Height="38" HorizontalAlignment="Right" IsVisible="False" Click="UseMicrosoftMode_Click" Padding="12,8"/>
-                  <Border x:Name="AccountDetailsPanel" IsVisible="False"/>
-                  <Border x:Name="SelectedAccountStateBadge" IsVisible="False">
-                    <TextBlock x:Name="SelectedAccountStateText" Text="NO CONECTADO"/>
-                  </Border>
-                </StackPanel>
-              </StackPanel>
-                    </Border>
+                    <StackPanel x:Name="OfflineAccountSettingsPanel" IsVisible="False" Spacing="0">
+                      <TextBlock Text="PERFIL NO PREMIUM" Foreground="#7D8792" FontSize="11" FontWeight="SemiBold" Margin="0,24,0,8"/>
+                      <Border Background="#151A20" BorderBrush="#292F36" BorderThickness="1" CornerRadius="8" Padding="18">
+                        <StackPanel Spacing="0">
+                          <TextBlock Text="Perfil local de Minecraft" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
+                          <TextBlock Text="El nombre se comprobará con los servicios públicos de Minecraft. Si ya pertenece a un perfil registrado, Negative Client no permitirá usarlo." Foreground="#78838E" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                          <TextBlock Text="Nombre de Minecraft" Foreground="#DCE0E4" FontSize="13" FontWeight="SemiBold" Margin="0,18,0,6"/>
+                          <TextBox x:Name="OfflineUsernameInput" Watermark="Nombre de Minecraft (3–16 caracteres)" Height="36" TextChanged="OfflineUsernameInput_TextChanged"/>
+                          <TextBlock x:Name="OfflineNameStatusText" Text="Usa de 3 a 16 caracteres: letras, números y guion bajo." Foreground="#78838E" FontSize="11" Margin="2,6,0,0" TextWrapping="Wrap"/>
+                          <Separator Margin="0,18" Background="#303841"/>
+                          <TextBlock Text="Skin local" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
+                          <TextBlock Text="La skin se aplicará solo en tu cliente. Otros jugadores no recibirán esta skin desde tu perfil." Foreground="#78838E" FontSize="12" Margin="0,5,0,10" TextWrapping="Wrap"/>
+                          <Grid ColumnDefinitions="104,*">
+                            <Border Width="96" Height="96" Background="#20262D" CornerRadius="6" Padding="4" VerticalAlignment="Top">
+                              <Grid>
+                                <TextBlock x:Name="OfflineSkinPreviewFallbackText" Text="SIN SKIN" Foreground="#8D99A5" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Image x:Name="OfflineSkinPreviewImage" Stretch="Uniform" IsVisible="False"/>
+                              </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                              <TextBlock x:Name="OfflineSkinSelectionText" Text="Sin skin seleccionada" Foreground="#AEB9C2" FontSize="12" Margin="2,2,0,0"/>
+                              <WrapPanel Margin="0,10,0,0">
+                                <Button x:Name="BrowseOfflineSkinButton" Content="ELEGIR SKIN" Width="110" Height="36" Click="BrowseOfflineSkin_Click" Margin="0,0,8,0"/>
+                                <Button x:Name="RemoveOfflineSkinButton" Content="QUITAR SKIN" Width="105" Height="36" Click="RemoveOfflineSkin_Click"/>
+                              </WrapPanel>
+                            </StackPanel>
+                          </Grid>
+                          <TextBlock Text="Modelo de brazos" Foreground="#DCE0E4" FontSize="13" FontWeight="SemiBold" Margin="0,14,0,6"/>
+                          <WrapPanel>
+                            <RadioButton x:Name="OfflineSkinWideRadioButton" Content="Normal (Wide)" GroupName="OfflineSkinModel" IsChecked="True" Margin="0,0,18,0"/>
+                            <RadioButton x:Name="OfflineSkinSlimRadioButton" Content="Delgada (Slim)" GroupName="OfflineSkinModel"/>
+                          </WrapPanel>
+                          <TextBlock Text="Wide usa brazos normales; Slim usa brazos más delgados. PNG recomendado: 64×64." Foreground="#78838E" FontSize="11" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                          <TextBlock x:Name="OfflineActionStatusText" IsVisible="False" TextWrapping="Wrap" Foreground="#9EA7B1" FontSize="11" Margin="2,14,0,0"/>
+                          <Button x:Name="SaveOfflineProfileButton" Content="GUARDAR PERFIL NO PREMIUM" Width="215" Height="40" Background="#355663" HorizontalAlignment="Left" Margin="0,16,0,0" Click="SaveOfflineProfile_Click"/>
+                        </StackPanel>
+                      </Border>
                     </StackPanel>
-                    <StackPanel x:Name="ConfigurationTabContent" Spacing="0" IsVisible="False" MaxWidth="582" HorizontalAlignment="Center">
+                    <StackPanel x:Name="ConfigurationTabContent" Spacing="0" IsVisible="False" MaxWidth="604" HorizontalAlignment="Center">
                     <TextBlock Text="MINECRAFT" Foreground="#7D8792" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,8"/>
                     <Border Background="#151A20" BorderBrush="#292F36" BorderThickness="1" CornerRadius="8" Padding="18">
                       <StackPanel x:Name="NormalSettingsPanel" IsVisible="True" Spacing="0">
@@ -711,6 +720,11 @@
                         <TextBlock Text="Elimina versiones antiguas de Minecraft y runtimes de Java que ya no utiliza ninguna instalación activa." Foreground="#78838E" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
                         <Button x:Name="CleanupUnusedFilesButton" Content="LIMPIAR ARCHIVOS NO UTILIZADOS" Width="225" Height="38" Background="#355663" HorizontalAlignment="Left" Margin="0,14,0,0" Click="CleanupUnusedFiles_Click"/>
                         <TextBlock x:Name="CleanupUnusedFilesStatus" IsVisible="False" TextWrapping="Wrap" Foreground="#F0C674" Margin="0,8,0,0"/>
+                        <Separator Margin="0,18" Background="#303841"/>
+                        <TextBlock Text="Caché de modpacks" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
+                        <TextBlock Text="Elimina los ZIP descargados de los modpacks, incluidas versiones antiguas y descargas incompletas. Si vuelves a necesitar uno, se descargará otra vez." Foreground="#78838E" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                        <Button x:Name="CleanupModpackCacheButton" Content="LIMPIAR CACHÉ DE MODPACKS" Width="225" Height="38" Background="#355663" HorizontalAlignment="Left" Margin="0,14,0,0" Click="ClearPackageCache_Click"/>
+                        <TextBlock x:Name="CleanupModpackCacheStatusText" IsVisible="False" TextWrapping="Wrap" Foreground="#9EA7B1" Margin="0,8,0,0"/>
                       </StackPanel>
                     </Border>
                     <Border Background="#151A20" BorderBrush="#292F36" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,24,0,0">
