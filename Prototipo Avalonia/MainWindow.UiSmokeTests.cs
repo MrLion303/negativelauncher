@@ -670,7 +670,7 @@ public partial class MainWindow
                 "apertura de Configuración integrada mediante su botón real");
 
             RequireUiSmokeCondition(
-                SettingsPage.IsVisible && SettingsPage.Parent is not null,
+                SettingsPage.IsVisible && SettingsPage.Parent is not null && ReferenceEquals(SettingsPage.GetVisualRoot(), this),
                 "el contenido de Configuración está integrado en la ventana principal");
             RequireUiSmokeCondition(
                 ConfigurationTabContent.IsVisible &&
