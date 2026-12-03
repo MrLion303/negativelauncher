@@ -4458,7 +4458,7 @@ public partial class MainWindow : Window
             SystemDecorations = SystemDecorations.None
         };
 
-        Button MakeOption(string label, string action, string background = "#252D36")
+        Button MakeOption(string label, string action, string background = "#252D36", double marginBottom = 0)
         {
             var option = new Button
             {
@@ -4466,34 +4466,36 @@ public partial class MainWindow : Window
                 Height = 46,
                 HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Left,
                 Padding = new Avalonia.Thickness(18, 0, 12, 0),
+                Margin = new Avalonia.Thickness(0, 0, 0, marginBottom),
                 Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(background)),
                 Foreground = Avalonia.Media.Brushes.White,
                 BorderThickness = new Avalonia.Thickness(0),
                 FontSize = 12,
-                FontWeight = Avalonia.Media.FontWeight.SemiBold
+                FontWeight = Avalonia.Media.FontWeight.SemiBold,
+                CornerRadius = new Avalonia.CornerRadius(7)
             };
             option.Click += (_, _) => dialog.Close(action);
             return option;
         }
 
-        var content = new StackPanel { Margin = new Avalonia.Thickness(24, 22), Spacing = 9 };
+        var content = new StackPanel { Margin = new Avalonia.Thickness(24, 22, 24, 24), Spacing = 0 };
         content.Children.Add(new TextBlock
         {
             Text = "MANTENIMIENTO",
             Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#7D8792")),
             FontSize = 11,
             FontWeight = Avalonia.Media.FontWeight.SemiBold,
-            Margin = new Avalonia.Thickness(0, 0, 0, 2)
+            Margin = new Avalonia.Thickness(0, 0, 0, 9)
         });
-        content.Children.Add(MakeOption("BUSCAR ACTUALIZACIONES", "updates"));
-        content.Children.Add(MakeOption("VERIFICAR INTEGRIDAD DE LOS ARCHIVOS", "verify"));
+        content.Children.Add(MakeOption("BUSCAR ACTUALIZACIONES", "updates", marginBottom: 9));
+        content.Children.Add(MakeOption("VERIFICAR INTEGRIDAD DE LOS ARCHIVOS", "verify", marginBottom: 9));
         content.Children.Add(new TextBlock
         {
-            Text = "La verificación reinstala los archivos oficiales del modpack y de Minecraft, pero conserva los archivos extra que hayas añadido.",
+            Text = "La verificación vuelve a instalar los archivos oficiales del modpack y de Minecraft, pero conserva archivos extra que hayas añadido.",
             Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#7E8994")),
             FontSize = 11,
             TextWrapping = Avalonia.Media.TextWrapping.Wrap,
-            Margin = new Avalonia.Thickness(4, 0, 4, 12)
+            Margin = new Avalonia.Thickness(4, 0, 4, 20)
         });
         content.Children.Add(new TextBlock
         {
@@ -4501,7 +4503,7 @@ public partial class MainWindow : Window
             Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#A97373")),
             FontSize = 11,
             FontWeight = Avalonia.Media.FontWeight.SemiBold,
-            Margin = new Avalonia.Thickness(0, 0, 0, 2)
+            Margin = new Avalonia.Thickness(0, 0, 0, 9)
         });
         content.Children.Add(MakeOption("ELIMINAR INSTALACIÓN", "delete", "#743737"));
 
