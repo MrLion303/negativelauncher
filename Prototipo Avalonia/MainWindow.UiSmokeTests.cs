@@ -711,9 +711,13 @@ public partial class MainWindow
             RequireUiSmokeCondition(
                 OfflineSkinWideRadioButton is not null &&
                 OfflineSkinSlimRadioButton is not null &&
+                OfflineSkinSlimRadioButton.Margin == new Thickness(18, 0, 0, 0) &&
+                OfflineUsernameInput.MaxLength == 16 &&
                 OfflineNameStatusText is not null &&
-                SaveOfflineProfileButton is not null,
-                "el perfil no premium conserva los controles de modelo Wide/Slim, validación y guardado");
+                SaveOfflineProfileButton is not null &&
+                Math.Abs(CleanupModpackCacheButton.Height - 36) < 0.1 &&
+                AccountModeDescriptionText.Text == "Elige cómo quieres identificarte al iniciar Minecraft.",
+                "Cuentas y Mantenimiento conservan el texto, límite de nombre, separación de radios y altura de botones de Main");
 
             bool originalAutomaticJava = AutomaticJavaInput.IsChecked == true;
             bool originalCustomArguments = EnableCustomJavaArgumentsInput.IsChecked == true;
