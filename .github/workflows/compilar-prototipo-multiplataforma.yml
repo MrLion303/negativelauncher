@@ -49,6 +49,9 @@ jobs:
       - name: Descargar el repositorio
         uses: actions/checkout@v4
 
+      - name: Descargar la referencia visual actual de Main
+        run: git fetch --no-tags --depth=1 origin main
+
       - name: Verificar eventos de la interfaz Avalonia
         shell: bash
         run: |
@@ -649,10 +652,14 @@ jobs:
           # Evita que el port se desvíe de las dimensiones y colores base de la
           # ventana WPF que sirven como referencia visual para Linux.
           import xml.etree.ElementTree as ET
+          import subprocess
 
-          reference_window = ET.parse(
-              Path("Negative Client/Negative Client/MainWindow.xaml")
-          ).getroot()
+          reference_main_window_xaml = subprocess.check_output(
+              ["git", "show", "origin/main:Negative Client/Negative Client/MainWindow.xaml"],
+              text=True,
+              encoding="utf-8-sig",
+          )
+          reference_window = ET.fromstring(reference_main_window_xaml)
           port_window = ET.parse(project / "MainWindow.axaml").getroot()
           visual_contract = (
               "Title", "Width", "Height", "MinWidth", "MinHeight",
@@ -685,9 +692,7 @@ jobs:
           # Contrato visual mínimo de la estructura compartida: estos tokens se
           # comparan con la referencia WPF para detectar desvíos accidentales
           # en la barra superior, la navegación y el acento de marca.
-          reference_xaml_text = Path(
-              "Negative Client/Negative Client/MainWindow.xaml"
-          ).read_text(encoding="utf-8-sig")
+          reference_xaml_text = reference_main_window_xaml
           port_xaml_text = (project / "MainWindow.axaml").read_text(encoding="utf-8")
           required_visual_tokens = {
               "fondo principal": ('Background="#090B0E"', 'Background="#090B0E"'),
@@ -831,8 +836,11 @@ jobs:
 
           # La página Ajustes de WPF está integrada en MainWindow; comprobar que
           # Avalonia conserve las mismas dimensiones de contenido y pestañas.
-          reference_settings_path = Path("Negative Client/Negative Client/SettingsPage.xaml")
-          reference_settings_text = reference_settings_path.read_text(encoding="utf-8-sig")
+          reference_settings_text = subprocess.check_output(
+              ["git", "show", "origin/main:Negative Client/Negative Client/SettingsPage.xaml"],
+              text=True,
+              encoding="utf-8-sig",
+          )
           avalonia_settings_tokens = (
               'Grid RowDefinitions="40,42,*"',
               'x:Name="ConfigurationTabContent"',
