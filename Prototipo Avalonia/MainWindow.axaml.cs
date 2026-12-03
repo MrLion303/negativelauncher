@@ -5741,6 +5741,8 @@ public partial class MainWindow : Window
             Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#20262D")),
             Foreground = Avalonia.Media.Brushes.White,
             BorderBrush = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#3A434C")),
+            BorderThickness = new Avalonia.Thickness(1),
+            CaretBrush = Avalonia.Media.Brushes.White,
             FontSize = 16,
             MaxLength = 32,
             Watermark = "Código de instalación"
@@ -5772,6 +5774,7 @@ public partial class MainWindow : Window
             Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#38899A")),
             Foreground = Avalonia.Media.Brushes.White,
             BorderThickness = new Avalonia.Thickness(0),
+            Padding = new Avalonia.Thickness(20, 0),
             FontWeight = Avalonia.Media.FontWeight.SemiBold
         };
         var cancel = new Button
@@ -5783,6 +5786,7 @@ public partial class MainWindow : Window
             Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#252C34")),
             Foreground = Avalonia.Media.Brushes.White,
             BorderThickness = new Avalonia.Thickness(0),
+            Padding = new Avalonia.Thickness(20, 0),
             FontWeight = Avalonia.Media.FontWeight.SemiBold
         };
 
