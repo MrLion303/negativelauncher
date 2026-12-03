@@ -32,6 +32,7 @@ public partial class MainWindow : Window
     private readonly MinecraftRuntimeService _runtimeService;
     private readonly DiscordRichPresenceService _discordRichPresenceService;
     private readonly OfflineAccountService _offlineAccountService = new();
+    private readonly MinecraftNameLookupService _minecraftNameLookupService = new();
     private readonly MicrosoftAccountService _accountService = MicrosoftAccountService.Instance;
     private string? EffectiveMicrosoftOAuthClientId =>
         MicrosoftOAuthClientConfiguration.ClientId;
@@ -1002,16 +1003,18 @@ public partial class MainWindow : Window
             }
             var offlineProfile = await _offlineAccountService.LoadAsync();
             OfflineUsernameInput.Text = offlineProfile?.Username ?? string.Empty;
-            OfflineSkinModelComboBox.SelectedIndex = string.Equals(offlineProfile?.SkinModel, "slim", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+            bool savedSlimSkin = string.Equals(offlineProfile?.SkinModel, "slim", StringComparison.OrdinalIgnoreCase);
+            OfflineSkinSlimRadioButton.IsChecked = savedSlimSkin;
+            OfflineSkinWideRadioButton.IsChecked = !savedSlimSkin;
             _offlineSkinPath = offlineProfile?.SkinFilePath;
             _removeOfflineSkinOnSave = false;
-            OfflineSkinPathLabel.Text = string.IsNullOrWhiteSpace(_offlineSkinPath) ? "No hay una skin personalizada seleccionada." : _offlineSkinPath;
+            OfflineSkinSelectionText.Text = string.IsNullOrWhiteSpace(_offlineSkinPath) ? "Sin skin seleccionada" : "Skin seleccionada";
             SetOfflineSkinPreview(_offlineSkinPath);
             if (offlineProfile is not null)
             {
-                OfflineProfileStatus.Text = "Perfil guardado: " + offlineProfile.Username;
-                OfflineProfileStatus.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#A6E3B1"));
-                OfflineProfileStatus.IsVisible = true;
+                OfflineActionStatusText.Text = "Perfil guardado: " + offlineProfile.Username;
+                OfflineActionStatusText.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#A6E3B1"));
+                OfflineActionStatusText.IsVisible = true;
             }
             await RefreshInstancesAsync();
             await RefreshGalleryAsync();
@@ -3966,46 +3969,96 @@ public partial class MainWindow : Window
                extension.Equals(".bmp", StringComparison.OrdinalIgnoreCase);
     }
 
-    private async void SaveOfflineProfile_Click(object? sender, RoutedEventArgs e)
+    private void OfflineUsernameInput_TextChanged(object? sender, TextChangedEventArgs e)
     {
         string username = OfflineUsernameInput.Text?.Trim() ?? string.Empty;
-        bool valid = OfflineAccountService.IsValidUsername(username);
-
-        if (!valid)
+        if (string.IsNullOrWhiteSpace(username))
         {
-            OfflineProfileStatus.Text = "Usa entre 3 y 16 caracteres: letras, números o guion bajo.";
-            OfflineProfileStatus.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#F0C674"));
-            OfflineProfileStatus.IsVisible = true;
+            OfflineNameStatusText.Text = "Usa de 3 a 16 caracteres: letras, números y guion bajo.";
+            OfflineNameStatusText.Foreground = new SolidColorBrush(Color.Parse("#78838E"));
             return;
         }
 
+        bool valid = MinecraftNameLookupService.IsValidMinecraftUsername(username);
+        OfflineNameStatusText.Text = valid
+            ? "El formato es válido. Se comprobará si el nombre está registrado al guardar."
+            : "Nombre inválido: usa de 3 a 16 caracteres, solo letras, números o guion bajo.";
+        OfflineNameStatusText.Foreground = new SolidColorBrush(Color.Parse(valid ? "#7CB08F" : "#D36B6B"));
+    }
+
+    private async void SaveOfflineProfile_Click(object? sender, RoutedEventArgs e)
+    {
+        string username = OfflineUsernameInput.Text?.Trim() ?? string.Empty;
+        if (!MinecraftNameLookupService.IsValidMinecraftUsername(username))
+        {
+            OfflineActionStatusText.Text = "El nombre no tiene un formato válido.";
+            OfflineActionStatusText.IsVisible = true;
+            return;
+        }
+
+        SaveOfflineProfileButton.IsEnabled = false;
+        BrowseOfflineSkinButton.IsEnabled = false;
+        RemoveOfflineSkinButton.IsEnabled = false;
+        OfflineNameStatusText.Text = "Comprobando si el nombre está registrado...";
+        OfflineNameStatusText.Foreground = new SolidColorBrush(Color.Parse("#9EA7B1"));
+        OfflineActionStatusText.Text = "Validando el perfil...";
+        OfflineActionStatusText.IsVisible = true;
+
         try
         {
-            string skinModel = (OfflineSkinModelComboBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "wide";
+            MinecraftNameLookupResult lookup = await _minecraftNameLookupService.LookupAsync(username);
+            if (lookup.IsRegistered)
+            {
+                string registeredName = string.IsNullOrWhiteSpace(lookup.CanonicalName)
+                    ? username
+                    : lookup.CanonicalName;
+                OfflineNameStatusText.Text = $"'{registeredName}' ya pertenece a un perfil registrado de Minecraft.";
+                OfflineNameStatusText.Foreground = new SolidColorBrush(Color.Parse("#D36B6B"));
+                OfflineActionStatusText.Text = "Elige otro nombre para evitar suplantar a un jugador registrado.";
+                return;
+            }
+
+            OfflineNameStatusText.Text = "Nombre disponible para el perfil local.";
+            OfflineNameStatusText.Foreground = new SolidColorBrush(Color.Parse("#65CD89"));
+
+            string skinModel = OfflineSkinSlimRadioButton.IsChecked == true ? "slim" : "wide";
             OfflineAccountProfile savedProfile = await _offlineAccountService.SaveAsync(
                 username, _offlineSkinPath, skinModel, removeSkin: _removeOfflineSkinOnSave);
+
             _offlineSkinPath = savedProfile.SkinFilePath;
             _removeOfflineSkinOnSave = false;
-            OfflineSkinPathLabel.Text = string.IsNullOrWhiteSpace(_offlineSkinPath)
-                ? "No hay una skin personalizada seleccionada."
-                : _offlineSkinPath;
+            OfflineSkinSelectionText.Text = string.IsNullOrWhiteSpace(_offlineSkinPath)
+                ? "Sin skin seleccionada"
+                : "Skin seleccionada";
+            bool savedSlimSkin = string.Equals(savedProfile.SkinModel, "slim", StringComparison.OrdinalIgnoreCase);
+            OfflineSkinSlimRadioButton.IsChecked = savedSlimSkin;
+            OfflineSkinWideRadioButton.IsChecked = !savedSlimSkin;
             SetOfflineSkinPreview(_offlineSkinPath);
+
             _preferences.AccountMode = "offline";
             await _preferencesService.SaveAsync(_preferences);
             await _accountService.RefreshAccountModeAsync();
             await RefreshAccountsAsync();
             RefreshAccountModeUi();
-            OfflineProfileStatus.Text = $"Perfil sin conexión guardado: {username}";
-            OfflineProfileStatus.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#A6E3B1"));
-            OfflineProfileStatus.IsVisible = true;
+
+            OfflineActionStatusText.Text = $"Perfil guardado. Minecraft se iniciará como {savedProfile.Username}.";
+            OfflineActionStatusText.Foreground = new SolidColorBrush(Color.Parse("#A6E3B1"));
+            OfflineActionStatusText.IsVisible = true;
             GameStatus.Text = "Perfil sin conexión listo para probar Minecraft.";
         }
         catch (Exception ex)
         {
             LauncherDiagnostics.WriteException("SaveOfflineProfile_Click: falló una operación.", ex);
-            OfflineProfileStatus.Text = "No se pudo guardar el perfil: " + ex.Message;
-            OfflineProfileStatus.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#F0C674"));
-            OfflineProfileStatus.IsVisible = true;
+            OfflineActionStatusText.Text = "No se pudo guardar el perfil no premium.";
+            OfflineActionStatusText.Foreground = new SolidColorBrush(Color.Parse("#F0C674"));
+            OfflineActionStatusText.IsVisible = true;
+            HeaderStatus.Text = "No se pudo guardar el perfil no premium: " + ex.Message;
+        }
+        finally
+        {
+            SaveOfflineProfileButton.IsEnabled = true;
+            BrowseOfflineSkinButton.IsEnabled = true;
+            RemoveOfflineSkinButton.IsEnabled = true;
         }
     }
 
@@ -4808,11 +4861,12 @@ public partial class MainWindow : Window
             // same input styles and behaves like every other launcher page.
             OfflineAccountProfile? offlineProfile = await _offlineAccountService.LoadAsync();
             OfflineUsernameInput.Text = offlineProfile?.Username ?? string.Empty;
-            OfflineSkinModelComboBox.SelectedIndex =
-                string.Equals(offlineProfile?.SkinModel, "slim", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+            bool savedSlimSkin = string.Equals(offlineProfile?.SkinModel, "slim", StringComparison.OrdinalIgnoreCase);
+            OfflineSkinSlimRadioButton.IsChecked = savedSlimSkin;
+            OfflineSkinWideRadioButton.IsChecked = !savedSlimSkin;
             _offlineSkinPath = offlineProfile?.SkinFilePath;
             _removeOfflineSkinOnSave = false;
-            OfflineSkinPathLabel.Text = string.IsNullOrWhiteSpace(_offlineSkinPath)
+            OfflineSkinSelectionText.Text = string.IsNullOrWhiteSpace(_offlineSkinPath)
                 ? "No hay una skin personalizada seleccionada."
                 : _offlineSkinPath;
             SetOfflineSkinPreview(_offlineSkinPath);
@@ -4870,16 +4924,16 @@ public partial class MainWindow : Window
 
             _offlineSkinPath = files[0].Path.LocalPath;
             _removeOfflineSkinOnSave = false;
-            OfflineSkinPathLabel.Text = _offlineSkinPath;
+            OfflineSkinSelectionText.Text = "Skin seleccionada";
             SetOfflineSkinPreview(_offlineSkinPath);
-            OfflineProfileStatus.Text = "Skin seleccionada. Pulsa «Guardar perfil sin conexión» para aplicarla.";
-            OfflineProfileStatus.IsVisible = true;
+            OfflineActionStatusText.Text = "Skin seleccionada. Pulsa «Guardar perfil sin conexión» para aplicarla.";
+            OfflineActionStatusText.IsVisible = true;
         }
         catch (Exception ex)
         {
             LauncherDiagnostics.WriteException("BrowseOfflineSkin_Click: falló una operación.", ex);
-            OfflineProfileStatus.Text = "No se pudo seleccionar la skin: " + ex.Message;
-            OfflineProfileStatus.IsVisible = true;
+            OfflineActionStatusText.Text = "No se pudo seleccionar la skin: " + ex.Message;
+            OfflineActionStatusText.IsVisible = true;
         }
     }
 
@@ -4887,11 +4941,11 @@ public partial class MainWindow : Window
     {
         _offlineSkinPath = null;
         _removeOfflineSkinOnSave = true;
-        OfflineSkinPathLabel.Text = "Se quitará la skin personalizada al guardar.";
+        OfflineSkinSelectionText.Text = "Sin skin seleccionada";
         SetOfflineSkinPreview(null);
-        OfflineProfileStatus.Text = "La skin se quitará cuando guardes el perfil sin conexión.";
-        OfflineProfileStatus.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#F0C674"));
-        OfflineProfileStatus.IsVisible = true;
+        OfflineActionStatusText.Text = "La skin se quitará cuando guardes el perfil sin conexión.";
+        OfflineActionStatusText.Foreground = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#F0C674"));
+        OfflineActionStatusText.IsVisible = true;
     }
 
     private void SetOfflineSkinPreview(string? path)
