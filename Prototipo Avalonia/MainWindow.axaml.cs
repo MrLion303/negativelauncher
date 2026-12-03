@@ -821,6 +821,7 @@ public partial class MainWindow : Window
         Window? progressWindow = null;
         TextBlock? statusText = null;
         ProgressBar? progressBar = null;
+        PreparedMacLauncherUpdate? preparedUpdate = null;
 
         try
         {
@@ -874,7 +875,7 @@ public partial class MainWindow : Window
                 statusText.Text = $"Descargando actualización... {safePercentage}%";
             });
 
-            PreparedMacLauncherUpdate preparedUpdate =
+            preparedUpdate =
                 await _macLauncherUpdateService.DownloadAndPrepareAsync(
                     _latestReleaseDownloadUrl,
                     _latestReleaseVersion,
@@ -897,6 +898,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             LauncherDiagnostics.WriteException("PromptForMacLauncherUpdateAsync: no se pudo instalar la actualización.", ex);
+            _macLauncherUpdateService.DiscardPreparedUpdate(preparedUpdate);
             if (progressWindow?.IsVisible == true)
                 progressWindow.Close();
 
