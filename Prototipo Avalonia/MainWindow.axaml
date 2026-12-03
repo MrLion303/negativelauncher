@@ -37,6 +37,14 @@
       <Setter Property="FontSize" Value="15"/>
       <Setter Property="FontWeight" Value="Normal"/>
       <Setter Property="CornerRadius" Value="0"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
     </Style>
     <Style Selector="Button.window-control:pointerover">
       <Setter Property="Background" Value="Transparent"/>
@@ -483,6 +491,14 @@
       <Setter Property="VerticalContentAlignment" Value="Center"/>
       <Setter Property="FontSize" Value="15"/>
       <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
     </Style>
     <Style Selector="Button.login-window-control:pointerover">
       <Setter Property="Background" Value="Transparent"/>
@@ -500,14 +516,22 @@
       <Setter Property="CornerRadius" Value="8"/>
       <Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="OperationButtonBody" Background="{TemplateBinding Background}" CornerRadius="8">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
     </Style>
-    <Style Selector="Button.operation-button:pointerover">
+    <Style Selector="Button.operation-button:pointerover /template/ Border#OperationButtonBody">
       <Setter Property="Opacity" Value="0.88"/>
     </Style>
-    <Style Selector="Button.operation-button:pressed">
+    <Style Selector="Button.operation-button:pressed /template/ Border#OperationButtonBody">
       <Setter Property="Opacity" Value="0.72"/>
     </Style>
-    <Style Selector="Button.operation-button:disabled">
+    <Style Selector="Button.operation-button:disabled /template/ Border#OperationButtonBody">
       <Setter Property="Opacity" Value="0.45"/>
     </Style>
     <Style Selector="Button.operation-stop:pointerover">
@@ -542,7 +566,13 @@
       <Setter Property="Template">
         <ControlTemplate>
           <Grid>
-            <Border Name="PlayGlowBorder" CornerRadius="9" BorderBrush="White" BorderThickness="2" Opacity="0" BoxShadow="0 0 13 0 #D9FFFFFF"/>
+            <Border Name="PlayGlowBorder" CornerRadius="9" BorderBrush="White" BorderThickness="2" Opacity="0" BoxShadow="0 0 13 0 #D9FFFFFF">
+              <Border.Transitions>
+                <Transitions>
+                  <DoubleTransition Property="Opacity" Duration="0:0:0.16"/>
+                </Transitions>
+              </Border.Transitions>
+            </Border>
             <Border Name="PlayButtonBody" Background="{TemplateBinding Background}" CornerRadius="8" Margin="2">
               <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
@@ -570,6 +600,18 @@
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="CircleBorder" Width="{TemplateBinding Width}" Height="{TemplateBinding Height}"
+                  Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="26">
+            <Grid Width="50" Height="50" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
     </Style>
     <Style Selector="Button.circle-nav:pointerover">
       <Setter Property="Background" Value="#1C2229"/>
