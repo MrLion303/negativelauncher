@@ -1228,49 +1228,114 @@ public partial class MainWindow : Window
     {
         if (IsStorageMaintenanceBlocked())
         {
+            CleanupModpackCacheStatusText.Text = "Detén las operaciones activas y cierra Minecraft antes de limpiar la caché.";
+            CleanupModpackCacheStatusText.IsVisible = true;
             ShowSettingsMessage("Detén la operación activa y cierra Minecraft antes de limpiar archivos del launcher.", false);
             return;
         }
 
-        bool confirmed = await ShowConfirmationAsync(
-            "Limpiar caché de paquetes",
-            "Se eliminarán los ZIP de modpacks almacenados en la caché. No se borrarán tus instancias ni los archivos de Minecraft. Los paquetes pueden volver a descargarse si se necesitan.");
-        if (!confirmed) return;
+        CleanupModpackCacheButton.IsEnabled = false;
+        CleanupModpackCacheStatusText.Text = "Revisando la caché de modpacks...";
+        CleanupModpackCacheStatusText.IsVisible = true;
 
         try
         {
             string cache = InstanceService.PackageCacheRoot;
-            if (Directory.Exists(cache))
+            if (!Directory.Exists(cache))
             {
-                // Preparar ambas listas antes de borrar nada. Si hay enlaces o
-                // una ruta no inspeccionable, la limpieza se detiene sin tocar el árbol.
-                var files = DirectoryMigrationHelper.EnumerateFilesWithoutReparsePoints(cache);
-                var directories = DirectoryMigrationHelper
-                    .EnumerateDirectoriesWithoutReparsePoints(cache)
-                    .OrderByDescending(path => path.Length)
-                    .ToArray();
+                CleanupModpackCacheStatusText.Text = "La caché de modpacks ya está vacía.";
+                return;
+            }
 
-                foreach (string file in files)
+            // Enumerar antes de borrar y no seguir enlaces simbólicos ni puntos de reanálisis.
+            IReadOnlyList<string> files = DirectoryMigrationHelper.EnumerateFilesWithoutReparsePoints(cache);
+            IReadOnlyList<string> directories = DirectoryMigrationHelper
+                .EnumerateDirectoriesWithoutReparsePoints(cache)
+                .OrderByDescending(path => path.Length)
+                .ToArray();
+
+            long plannedBytes = 0;
+            foreach (string file in files)
+            {
+                try { plannedBytes += new FileInfo(file).Length; }
+                catch { }
+            }
+
+            if (files.Count == 0)
+            {
+                CleanupModpackCacheStatusText.Text = "La caché de modpacks ya está vacía.";
+                return;
+            }
+
+            bool confirmed = await ShowConfirmationAsync(
+                "Limpiar caché de modpacks",
+                $"Se encontraron {files.Count} archivo(s) que ocupan {FormatBytes(plannedBytes)}.\n\n" +
+                "Se eliminará únicamente el contenido de cache/packages: ZIP de versiones antiguas, descargas incompletas y archivos temporales. " +
+                "No se tocarán las instalaciones, los mundos, los mods ni las configuraciones.\n\n" +
+                "Los modpacks que vuelvas a necesitar se descargarán otra vez.\n\n¿Quieres continuar?");
+            if (!confirmed)
+            {
+                CleanupModpackCacheStatusText.Text = "Limpieza cancelada.";
+                return;
+            }
+
+            CleanupModpackCacheStatusText.Text = "Limpiando caché de modpacks...";
+            long freedBytes = 0;
+            int deletedFiles = 0;
+            int failedFiles = 0;
+
+            foreach (string file in files)
+            {
+                try
                 {
-                    try { File.Delete(file); }
-                    catch (IOException) { }
-                    catch (UnauthorizedAccessException) { }
+                    long fileBytes = File.Exists(file) ? new FileInfo(file).Length : 0;
+                    File.Delete(file);
+                    if (!File.Exists(file))
+                    {
+                        freedBytes += fileBytes;
+                        deletedFiles++;
+                    }
+                    else
+                    {
+                        failedFiles++;
+                    }
                 }
-
-                foreach (string directory in directories)
+                catch
                 {
-                    try { if (!Directory.EnumerateFileSystemEntries(directory).Any()) Directory.Delete(directory); }
-                    catch (IOException) { }
-                    catch (UnauthorizedAccessException) { }
+                    failedFiles++;
                 }
             }
-            ShowSettingsMessage("Se limpió la caché de paquetes que se pudo eliminar.", true);
+
+            foreach (string directory in directories)
+            {
+                try
+                {
+                    if (!Directory.EnumerateFileSystemEntries(directory).Any())
+                        Directory.Delete(directory, recursive: false);
+                }
+                catch
+                {
+                    // Las carpetas que aún contienen archivos no eliminados se conservan.
+                }
+            }
+
+            CleanupModpackCacheStatusText.Text = failedFiles == 0
+                ? $"Limpieza completada • {FormatBytes(freedBytes)} liberados • {deletedFiles} archivo(s) eliminados."
+                : $"Limpieza parcial • {FormatBytes(freedBytes)} liberados • {failedFiles} archivo(s) no se pudieron eliminar.";
+
+            ShowSettingsMessage(CleanupModpackCacheStatusText.Text, failedFiles == 0);
             await RefreshStorageUsageAsync();
         }
         catch (Exception ex)
         {
             LauncherDiagnostics.WriteException("ClearPackageCache_Click: falló una operación.", ex);
-            ShowSettingsMessage("No se pudo limpiar la caché: " + ex.Message, false);
+            CleanupModpackCacheStatusText.Text = "No se pudo limpiar la caché de modpacks: " + ex.Message;
+            CleanupModpackCacheStatusText.IsVisible = true;
+            ShowSettingsMessage("No se pudo limpiar la caché de modpacks.", false);
+        }
+        finally
+        {
+            CleanupModpackCacheButton.IsEnabled = true;
         }
     }
 
