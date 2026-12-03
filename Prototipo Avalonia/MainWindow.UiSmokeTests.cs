@@ -721,13 +721,22 @@ public partial class MainWindow
             RequireUiSmokeCondition(
                 OfflineSkinWideRadioButton is not null &&
                 OfflineSkinSlimRadioButton is not null &&
-                Math.Abs(OfflineSkinSlimRadioButton.Margin.Left - 18) < 0.1 && Math.Abs(OfflineSkinSlimRadioButton.Margin.Right) < 0.1 &&
-                OfflineUsernameInput.MaxLength == 16 &&
-                OfflineNameStatusText is not null &&
+                Math.Abs(OfflineSkinSlimRadioButton.Margin.Left - 18) < 0.1 &&
+                Math.Abs(OfflineSkinSlimRadioButton.Margin.Right) < 0.1,
+                "los radios Wide y Slim conservan la separación de Main");
+            RequireUiSmokeCondition(
+                OfflineUsernameInput.MaxLength == 16 && OfflineNameStatusText is not null,
+                "el perfil local conserva el límite de nombre y el texto de validación de Main");
+            RequireUiSmokeCondition(
                 SaveOfflineProfileButton is not null &&
-                Math.Abs(CleanupModpackCacheButton.Height - 36) < 0.1 &&
-                AccountModeDescriptionText.Text == "Elige cómo quieres identificarte al iniciar Minecraft.",
-                "Cuentas y Mantenimiento conservan el texto, límite de nombre, separación de radios y altura de botones de Main");
+                Math.Abs(CleanupModpackCacheButton.Height - 36) < 0.1,
+                "los botones de perfil y mantenimiento conservan sus dimensiones de Main");
+            string expectedAccountModeDescription = _accountService.IsOfflineModeActive
+                ? "Perfil local para iniciar Minecraft sin autenticación Microsoft. Los servidores con online-mode seguirán exigiendo una cuenta autenticada."
+                : "Usa la autenticación oficial de Microsoft / Minecraft Java.";
+            RequireUiSmokeCondition(
+                AccountModeDescriptionText.Text == expectedAccountModeDescription,
+                "el texto de descripción de cuenta coincide con el modo activo en Main");
 
             bool originalAutomaticJava = AutomaticJavaInput.IsChecked == true;
             bool originalCustomArguments = EnableCustomJavaArgumentsInput.IsChecked == true;
