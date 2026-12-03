@@ -457,7 +457,7 @@
       <Setter Property="Background" Value="Transparent"/>
     </Style>
     <Style Selector="Button.operation-button">
-      <Setter Property="Height" Value="46"/>
+      <Setter Property="Height" Value="58"/>
       <Setter Property="Foreground" Value="White"/>
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="FontSize" Value="13"/>
@@ -466,6 +466,33 @@
       <Setter Property="CornerRadius" Value="8"/>
       <Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.operation-button:pointerover">
+      <Setter Property="Opacity" Value="0.88"/>
+    </Style>
+    <Style Selector="Button.operation-button:pressed">
+      <Setter Property="Opacity" Value="0.72"/>
+    </Style>
+    <Style Selector="Button.operation-button:disabled">
+      <Setter Property="Opacity" Value="0.45"/>
+    </Style>
+    <Style Selector="Button.operation-stop:pointerover">
+      <Setter Property="Background" Value="#743737"/>
+    </Style>
+    <Style Selector="Button.operation-stop:pressed">
+      <Setter Property="Background" Value="#743737"/>
+    </Style>
+    <Style Selector="Button.operation-pause:pointerover">
+      <Setter Property="Background" Value="#35424E"/>
+    </Style>
+    <Style Selector="Button.operation-pause:pressed">
+      <Setter Property="Background" Value="#35424E"/>
+    </Style>
+    <Style Selector="Button.play-button:pointerover">
+      <Setter Property="Background" Value="#29333E"/>
+    </Style>
+    <Style Selector="Button.play-button:pressed">
+      <Setter Property="Background" Value="#29333E"/>
     </Style>
     <Style Selector="Button.play-button">
       <Setter Property="Width" Value="400"/>
@@ -576,6 +603,7 @@
     </Style>
     <Style Selector="Button.settings-tab:pointerover">
       <Setter Property="Foreground" Value="#E9F2F5"/>
+      <Setter Property="Background" Value="Transparent"/>
     </Style>
     <Style Selector="Button.settings-tab.selected">
       <Setter Property="Foreground" Value="White"/>
@@ -735,12 +763,12 @@
                 <Button Content="Cancelar preparación" Click="CancelRuntimePreparation_Click" Padding="12,6" Background="#3A2025" Foreground="#FFC4C4"/>
               </StackPanel>
               <StackPanel x:Name="ModpackOperationControls" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" IsVisible="False" Width="400" Height="50" Margin="0">
-                  <Button Classes="operation-button" Content="DETENER" Click="StopModpack_Click" Width="196" Height="46" Background="#743737" Padding="12,6"/>
-                  <Button Classes="operation-button" x:Name="PauseResumeModpackButton" Content="PAUSAR" Click="PauseResumeModpack_Click" Width="196" Height="46" Background="#35424E" Padding="12,6"/>
+                  <Button Classes="operation-button operation-stop" Content="DETENER" Click="StopModpack_Click" Width="196" Height="46" Background="#743737" Padding="12,6"/>
+                  <Button Classes="operation-button operation-pause" x:Name="PauseResumeModpackButton" Content="PAUSAR" Click="PauseResumeModpack_Click" Width="196" Height="46" Background="#35424E" Padding="12,6"/>
                 </StackPanel>
               <Grid x:Name="RuntimeGlobalOperationPanel" HorizontalAlignment="Center" Width="400" Height="58" IsVisible="False" ColumnDefinitions="*,8,*">
-                  <Button Classes="operation-button" x:Name="RuntimeGlobalOperationStopButton" Grid.Column="0" Content="DETENER" Click="StopRuntimeOperation_Click" Background="#743737"/>
-                  <Button Classes="operation-button" x:Name="RuntimeGlobalOperationPauseResumeButton" Grid.Column="2" Content="PAUSAR" Click="PauseResumeRuntimeOperation_Click" Background="#35424E"/>
+                  <Button Classes="operation-button operation-stop" x:Name="RuntimeGlobalOperationStopButton" Grid.Column="0" Content="DETENER" Click="StopRuntimeOperation_Click" Background="#743737"/>
+                  <Button Classes="operation-button operation-pause" x:Name="RuntimeGlobalOperationPauseResumeButton" Grid.Column="2" Content="PAUSAR" Click="PauseResumeRuntimeOperation_Click" Background="#35424E"/>
               </Grid>
 
               <Button x:Name="HomePlayButton" Classes="play-button" Content="JUGAR" Click="PlayMainButton_Click" IsEnabled="False" Margin="0,0,0,0"/>
@@ -795,8 +823,8 @@
                             <TextBlock Classes="instance-operation-detail" Foreground="#9DA5AE" FontSize="11" TextWrapping="Wrap" MaxHeight="42"/>
                             <ProgressBar Classes="instance-operation-progress" Minimum="0" Maximum="100" Value="0" Height="7" Background="#232C35" Foreground="#55D66B" BorderThickness="0"/>
                             <Grid ColumnDefinitions="*,8,*">
-                              <Button Classes="operation-button instance-operation-stop" Grid.Column="0" Content="DETENER" Click="InstanceOperationStop_Click" Background="#743737"/>
-                              <Button Classes="operation-button instance-operation-pause" Grid.Column="2" Content="PAUSAR" Click="InstanceOperationPauseResume_Click" Background="#35424E"/>
+                              <Button Classes="operation-button operation-stop instance-operation-stop" Grid.Column="0" Content="DETENER" Click="InstanceOperationStop_Click" Background="#743737"/>
+                              <Button Classes="operation-button operation-pause instance-operation-pause" Grid.Column="2" Content="PAUSAR" Click="InstanceOperationPauseResume_Click" Background="#35424E"/>
                             </Grid>
                           </StackPanel>
                         </Grid>
