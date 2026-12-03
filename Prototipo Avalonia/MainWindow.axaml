@@ -288,6 +288,39 @@
     <Style Selector="CheckBox:disabled">
       <Setter Property="Opacity" Value="0.45"/>
     </Style>
+    <Style Selector="CheckBox.developer-filter">
+      <Setter Property="Foreground" Value="#C9D2D9"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <StackPanel Orientation="Horizontal" Spacing="0">
+            <Border Name="DeveloperFilterBox" Width="16" Height="16"
+                    Background="#1D252D" BorderBrush="#4B5A67"
+                    BorderThickness="1" CornerRadius="3"
+                    VerticalAlignment="Center">
+              <Path Name="DeveloperFilterGlyph" Data="M 2,7 L 6,11 L 14,3"
+                    Stroke="#7BE7F6" StrokeThickness="2"
+                    StrokeLineCap="Round" IsVisible="False"/>
+            </Border>
+            <ContentPresenter Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Margin="6,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="CheckBox.developer-filter:checked /template/ Path#DeveloperFilterGlyph">
+      <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="CheckBox.developer-filter:checked /template/ Border#DeveloperFilterBox">
+      <Setter Property="BorderBrush" Value="#58D0E3"/>
+      <Setter Property="Background" Value="#21343B"/>
+    </Style>
+    <Style Selector="CheckBox.developer-filter:pointerover /template/ Border#DeveloperFilterBox">
+      <Setter Property="BorderBrush" Value="#78DCEB"/>
+    </Style>
     <Style Selector="RadioButton">
       <Setter Property="Foreground" Value="#DCE3E8"/>
       <Setter Property="FontSize" Value="13"/>
@@ -735,8 +768,8 @@
                 <Grid ColumnDefinitions="Auto,250,Auto,Auto,*" ColumnSpacing="0">
                   <TextBlock Text="Versión de Minecraft" Foreground="#C9D2D9" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
                   <ComboBox Grid.Column="1" x:Name="DeveloperVersionComboBox" Height="34" SelectionChanged="DeveloperVersionComboBox_SelectionChanged"/>
-                  <CheckBox Grid.Column="2" x:Name="DeveloperShowSnapshotsCheckBox" Content="Snapshots" IsChecked="False" IsCheckedChanged="DeveloperVersionFilter_Changed"/>
-                  <CheckBox Grid.Column="3" x:Name="DeveloperShowBetasCheckBox" Content="Betas" IsChecked="False" IsCheckedChanged="DeveloperVersionFilter_Changed"/>
+                  <CheckBox Grid.Column="2" x:Name="DeveloperShowSnapshotsCheckBox" Classes="developer-filter" Content="Snapshots" IsChecked="False" IsCheckedChanged="DeveloperVersionFilter_Changed"/>
+                  <CheckBox Grid.Column="3" x:Name="DeveloperShowBetasCheckBox" Classes="developer-filter" Content="Betas" IsChecked="False" IsCheckedChanged="DeveloperVersionFilter_Changed"/>
                   <Button Grid.Column="4" x:Name="DeveloperReloadVersionsButton" Content="↻" Click="DeveloperReloadVersions_Click" Width="30" Height="30" Padding="0" IsVisible="False"/>
                 </Grid>
               </Border>
