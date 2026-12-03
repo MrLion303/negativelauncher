@@ -1261,7 +1261,9 @@ public partial class MainWindow : Window
         double size = Math.Max(0, bytes);
         int unit = 0;
         while (size >= 1024 && unit < units.Length - 1) { size /= 1024; unit++; }
-        return $"{size:0.##} {units[unit]}";
+        return unit == 0
+            ? $"{size:N0} {units[unit]}"
+            : $"{size:N1} {units[unit]}";
     }
 
     private static long GetDirectorySize(string path)
@@ -1362,18 +1364,23 @@ public partial class MainWindow : Window
             StorageUsageLabel.Text = "Calculando espacio usado...";
 
             long instanceBytes = await Task.Run(() => GetDirectorySize(InstanceService.InstancesRoot));
+            long cacheBytes = await Task.Run(() => GetDirectorySize(InstanceService.PackageCacheRoot));
+            long countedBytes = instanceBytes > long.MaxValue - cacheBytes
+                ? long.MaxValue
+                : instanceBytes + cacheBytes;
+
             string? root = Path.GetPathRoot(InstanceService.InstancesRoot);
             if (string.IsNullOrWhiteSpace(root))
                 throw new InvalidOperationException("No se pudo determinar la unidad de almacenamiento.");
 
             var drive = new DriveInfo(root);
-            long totalBytes = drive.TotalSize;
             long freeBytes = drive.AvailableFreeSpace;
-            double percent = totalBytes > 0 ? instanceBytes / (double)totalBytes * 100.0 : 0.0;
 
-            StorageUsageProgress.Value = Math.Clamp(percent, 0, 100);
+            StorageUsageProgress.Value = 0;
             StorageUsageLabel.Text =
-                $"Instancias: {FormatBytes(instanceBytes)}  •  Libre en {drive.Name}: {FormatBytes(freeBytes)}";
+                $"Espacio usado (instancias y caché): {FormatBytes(countedBytes)}" +
+                Environment.NewLine +
+                $"Libre en {drive.Name}: {FormatBytes(freeBytes)}";
         }
         catch (Exception ex)
         {
