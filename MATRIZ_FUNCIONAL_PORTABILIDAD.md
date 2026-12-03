@@ -145,7 +145,7 @@ La fuente autoritativa de comparación es la rama `main` actual, no la copia WPF
 Correcciones aplicadas en `portabilidad-fiel-0.1.1`:
 
 - [x] Mantener Ajustes y Cuentas dentro de la ventana principal; el smoke test verifica que `SettingsPage.GetVisualRoot()` sea `MainWindow`.
-- [x] Igualar la barra superior, el espacio del logo, el logo visible y su alternativa.
+- [x] Igualar la barra superior, mostrar el logo y su alternativa, y conservar el icono vectorial de Inicio de Main.
 - [x] Reproducir los estilos de ComboBox, elementos desplegables y barras de desplazamiento de WPF.
 - [x] Reproducir los estados visuales de botones circulares, controles de ventana, botón JUGAR y botones de operación.
 - [x] Reproducir las casillas específicas de filtros del modo desarrollador.
