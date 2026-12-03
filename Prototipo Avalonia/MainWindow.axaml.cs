@@ -719,14 +719,11 @@ public partial class MainWindow : Window
 
             _latestReleaseDownloadUrl = assetUri.AbsoluteUri;
             _latestReleaseVersion = latestVersion.ToString(3);
-            UpdateAvailableText.Text = OperatingSystem.IsMacOS()
-                ? $"Hay una actualización de Negative Client ({_latestReleaseVersion}) disponible. Haz clic para descargarla e instalarla."
-                : $"Hay una actualización de Negative Client ({_latestReleaseVersion}) disponible. Haz clic para descargar el paquete.";
+            UpdateAvailableText.Text =
+                "Hay una actualización del cliente disponible. Haz clic para instalarla.";
             Avalonia.Controls.ToolTip.SetTip(
                 UpdateAvailableBorder,
-                OperatingSystem.IsMacOS()
-                    ? $"Descargar e instalar la versión {_latestReleaseVersion}"
-                    : $"Descargar la versión {_latestReleaseVersion}");
+                "Haz clic para instalar la actualización");
             UpdateAvailableBorder.IsVisible = true;
 
             // Main pregunta al detectar la actualización y deja el aviso visible si se rechaza.
