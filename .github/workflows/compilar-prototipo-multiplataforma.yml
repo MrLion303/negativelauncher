@@ -912,8 +912,8 @@ jobs:
               'Fill="#C6D0D9"',
               'Background="#171E25"',
               'BorderBrush="#3A4957"',
-              'Background="#26323D"',
-              'Background="#31414E"',
+              'Background" Value="#26323D"',
+              'Background" Value="#31414E"',
           )
           missing_combo_tokens = [token for token in combo_visual_tokens if token not in port_xaml_text]
           if missing_combo_tokens:
