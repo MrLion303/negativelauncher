@@ -881,6 +881,7 @@ jobs:
               "internal static readonly SemaphoreSlim PackageCacheAccessLock",
               "await PackageCacheAccessLock.WaitAsync();",
               "PackageCacheAccessLock.Release();",
+              "public async Task ClearPendingDownloadAsync(",
           )
           missing_installer_cache_lock = [
               token for token in cache_lock_contract
