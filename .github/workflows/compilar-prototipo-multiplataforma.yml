@@ -820,6 +820,80 @@ jobs:
           property_count += len(cross_property_contract)
           print(f"Correcto: {property_count} propiedades visuales concretas comparadas en {len(control_property_contract)} controles.")
 
+          # La página Ajustes de WPF está integrada en MainWindow; comprobar que
+          # Avalonia conserve las mismas dimensiones de contenido y pestañas.
+          reference_settings_path = Path("Negative Client/Negative Client/SettingsPage.xaml")
+          reference_settings_text = reference_settings_path.read_text(encoding="utf-8-sig")
+          avalonia_settings_tokens = (
+              'Grid RowDefinitions="40,42,*"',
+              'x:Name="ConfigurationTabContent"',
+              'x:Name="AccountsTabContent"',
+              'MaxWidth="820"',
+              'Classes="settings-tab selected"',
+              'Style Selector="Button.settings-tab"',
+              'Padding" Value="18,0"',
+              'FontSize" Value="13"',
+              'FontWeight" Value="SemiBold"',
+              'CornerRadius" Value="6,6,0,0"',
+          )
+          missing_settings_visual = [
+              token for token in avalonia_settings_tokens
+              if token not in port_xaml_text
+          ]
+          if missing_settings_visual:
+              print("La página Ajustes de Avalonia se desvió de la distribución de Main:")
+              print("\\n".join(f"  - {token}" for token in missing_settings_visual))
+              sys.exit(1)
+
+          settings_code = (project / "MainWindow.axaml.cs").read_text(encoding="utf-8")
+          for token in (
+              'SettingsAccountsTabButton.Classes.Add("selected")',
+              'SettingsConfigurationTabButton.Classes.Add("selected")',
+              'SettingsAccountsTabButton.Classes.Remove("selected")',
+              'SettingsConfigurationTabButton.Classes.Remove("selected")',
+          ):
+              if token not in settings_code:
+                  print("Las pestañas de Ajustes deben trasladar su indicador seleccionado al cambiar de vista.")
+                  print(f"  - {token}")
+                  sys.exit(1)
+          if 'x:Name="NormalSettingsTabButton"' not in reference_settings_text or 'x:Name="AccountsTabButton"' not in reference_settings_text:
+              print("La referencia WPF debe conservar las dos pestañas originales de Ajustes.")
+              sys.exit(1)
+          print("Correcto: ancho, espaciado, tipografía e indicador de las pestañas de Ajustes alineados con Main.")
+
+          # El instalador y el limpiador deben compartir un bloqueo para que
+          # mantenimiento no elimine un archivo ZIP mientras se descarga o extrae.
+          modpack_installer_source = Path(
+              "Negative Client/Negative Client/Services/ModpackInstallerService.cs"
+          ).read_text(encoding="utf-8")
+          cache_cleanup_source = Path(
+              "NegativeLauncher.Core/Services/ModpackCacheCleanupService.cs"
+          ).read_text(encoding="utf-8")
+          cache_lock_contract = (
+              "internal static readonly SemaphoreSlim PackageCacheAccessLock",
+              "await PackageCacheAccessLock.WaitAsync();",
+              "PackageCacheAccessLock.Release();",
+          )
+          missing_installer_cache_lock = [
+              token for token in cache_lock_contract
+              if token not in modpack_installer_source
+          ]
+          cleanup_cache_contract = (
+              "await ModpackInstallerService.PackageCacheAccessLock.WaitAsync();",
+              "ModpackInstallerService.PackageCacheAccessLock.Release();",
+              "FileAttributes.ReparsePoint",
+          )
+          missing_cleanup_cache_lock = [
+              token for token in cleanup_cache_contract
+              if token not in cache_cleanup_source
+          ]
+          if missing_installer_cache_lock or missing_cleanup_cache_lock:
+              print("La instalación y la limpieza de la caché deben compartir sincronización y evitar enlaces:")
+              for token in missing_installer_cache_lock + missing_cleanup_cache_lock:
+                  print(f"  - {token}")
+              sys.exit(1)
+          print("Correcto: instalación y limpieza de ZIP de modpacks sincronizadas y protegidas frente a enlaces.")
+
           # Los márgenes explícitos de WPF ya separan estos grupos. Avalonia no
           # debe sumarles Spacing global porque duplicaría el espacio vertical.
           login_spacing_contract = (
