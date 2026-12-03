@@ -653,7 +653,7 @@ public partial class MainWindow : Window
             string releaseTag = release.TryGetProperty("tag_name", out var tag)
                 ? tag.GetString() ?? string.Empty : string.Empty;
             Version? latestVersion = LauncherReleaseService.ExtractVersion(releaseName) ?? LauncherReleaseService.ExtractVersion(releaseTag);
-            Version currentVersion = typeof(MainWindow).Assembly.GetName().Version ?? new Version(0, 1, 1, 0);
+            Version currentVersion = typeof(MainWindow).Assembly.GetName().Version ?? new Version(1, 0, 2, 0);
 
             if (latestVersion is null || latestVersion <= currentVersion)
                 return;
@@ -3383,7 +3383,7 @@ public partial class MainWindow : Window
             instance.LaunchVersionName = launchVersion;
             DeveloperStatus.Text = $"Iniciando Minecraft Vanilla {version}…";
             GameStatus.Text = DeveloperStatus.Text;
-            Process process = await _runtimeService.LaunchAsync(instance, _preferences, session);
+            Process process = await _runtimeService.LaunchAsync(instance, _preferences, session, status);
             _runningGameProcess = process;
             _runningGameInstanceId = DeveloperInstanceId;
             _runningDeveloperVanilla = true;
@@ -4273,7 +4273,7 @@ public partial class MainWindow : Window
                 return;
 
             GameStatus.Text = $"Iniciando Minecraft con la cuenta {_accountService.Username}…";
-            Process process = await _runtimeService.LaunchAsync(instance, _preferences, session);
+            Process process = await _runtimeService.LaunchAsync(instance, _preferences, session, status);
             _runningGameProcess = process;
             _runningGameInstanceId = instance.Id;
             _playtimeService.StartMonitoring(instance.Id, process);
