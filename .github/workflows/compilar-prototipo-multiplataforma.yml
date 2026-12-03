@@ -257,7 +257,8 @@ jobs:
               sys.exit(1)
 
           normal_launch_source = (project / "MainWindow.axaml.cs").read_text(encoding="utf-8")
-          launch_anchor = "Process process = await _runtimeService.LaunchAsync(instance, _preferences, session);"
+          # El lanzamiento recibe el canal de estado para mostrar la comprobación de Minecraft2Shell.
+          launch_anchor = "Process process = await _runtimeService.LaunchAsync(instance, _preferences, session, status);"
           launch_start = normal_launch_source.find(launch_anchor)
           state_save = normal_launch_source.find(
               "await _launcherStateService.SetLastPlayedInstanceIdAsync(instance.Id);",
