@@ -223,6 +223,10 @@ jobs:
               "ApplyDialogButtonTemplate(loginButton, new CornerRadius(6)",
               "ReferenceEquals(SettingsPage.GetVisualRoot(), this)",
               "GalleryEmptyPanel.IsVisible",
+              "BrandLogo.IsVisible = true",
+              "HomeNav.Content is Avalonia.Controls.Shapes.Path",
+              'Name = "CodeTextBox"',
+              'textBox.Name == "CodeTextBox"',
           )
           missing_dialog_visual_contract = [
               token for token in dialog_visual_contract if token not in code
@@ -233,6 +237,9 @@ jobs:
               sys.exit(1)
           if 'Watermark = "Código de instalación"' in code:
               print("El diálogo de modpack no debe mostrar un placeholder que no existe en Main.")
+              sys.exit(1)
+          if "HomeNav.Content = homeImage" in code:
+              print("El icono Inicio debe conservar el Path original de Main, no una imagen de marca.")
               sys.exit(1)
           if 'CaretBrush="Transparent"' not in xaml:
               print("La consola debe ocultar el cursor de texto como la consola WPF.")
