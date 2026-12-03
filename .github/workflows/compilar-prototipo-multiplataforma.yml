@@ -862,9 +862,11 @@ jobs:
               'SettingsConfigurationTabButton.Classes.Add("selected")',
               'SettingsAccountsTabButton.Classes.Remove("selected")',
               'SettingsConfigurationTabButton.Classes.Remove("selected")',
+              'GetDirectorySize(InstanceService.PackageCacheRoot)',
+              'Espacio usado (instancias y caché): {FormatBytes(countedBytes)}',
           ):
               if token not in settings_code:
-                  print("Las pestañas de Ajustes deben trasladar su indicador seleccionado al cambiar de vista.")
+                  print("La navegación de Ajustes y el indicador de almacenamiento deben reflejar el comportamiento de Main.")
                   print(f"  - {token}")
                   sys.exit(1)
           if 'x:Name="NormalSettingsTabButton"' not in reference_settings_text or 'x:Name="AccountsTabButton"' not in reference_settings_text:
