@@ -681,6 +681,10 @@ public partial class MainWindow
                 SettingsConfigurationTabButton.Classes.Contains("selected") &&
                 !SettingsAccountsTabButton.Classes.Contains("selected"),
                 "la pestaña Configuración inicia seleccionada y ambas pestañas conservan el ancho de 820 px de Main");
+            await WaitForUiSmokeConditionAsync(
+                () => StorageUsageLabel.Text?.StartsWith("Espacio usado (instancias y caché):", StringComparison.Ordinal) == true,
+                TimeSpan.FromSeconds(10),
+                "mostrar el almacenamiento de instancias y caché como en Main");
             await CaptureDesktopUiSmokeScreenshotAsync(this, "settings.png");
 
             SettingsAccountsTabButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
