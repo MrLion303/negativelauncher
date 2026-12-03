@@ -5765,6 +5765,7 @@ public partial class MainWindow : Window
 
         var codeInput = new TextBox
         {
+            Name = "CodeTextBox",
             Height = 43,
             Padding = new Avalonia.Thickness(12, 9),
             Background = new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#20262D")),
