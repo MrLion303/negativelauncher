@@ -162,7 +162,7 @@ public partial class MainWindow
 
     private void UpdateGlobalCountdownOpacity()
     {
-        // En Windows solo se atenúan en la galería; Configuración es una ventana independiente.
+        // La configuración está integrada en el launcher; solo la galería atenúa estos avisos.
         double opacity = GalleryPage.IsVisible ? 0.22 : 1.0;
         foreach (Border banner in GlobalCountdownHost.Children.OfType<Border>())
             banner.Opacity = opacity;
