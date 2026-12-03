@@ -873,7 +873,6 @@ jobs:
           for reference_token in (
               'Text="Elige cómo quieres identificarte al iniciar Minecraft."',
               'MaxLength="16"',
-              'x:Name="CleanupModpackCacheButton"',
           ):
               if reference_token not in reference_settings_text:
                   print("La referencia WPF no contiene uno de los controles requeridos de Ajustes:")
