@@ -2783,15 +2783,15 @@ public partial class MainWindow : Window
             ConfigurationTabContent.IsVisible = !showAccounts;
         if (SettingsAccountsTabButton is not null)
         {
-            SettingsAccountsTabButton.Foreground = new SolidColorBrush(Color.Parse(showAccounts ? "#5CD7EA" : "#8D99A5"));
-            SettingsAccountsTabButton.BorderThickness = showAccounts ? new Thickness(0, 0, 0, 2) : new Thickness(0);
-            SettingsAccountsTabButton.BorderBrush = new SolidColorBrush(Color.Parse("#5CD7EA"));
+            SettingsAccountsTabButton.Classes.Remove("selected");
+            if (showAccounts)
+                SettingsAccountsTabButton.Classes.Add("selected");
         }
         if (SettingsConfigurationTabButton is not null)
         {
-            SettingsConfigurationTabButton.Foreground = new SolidColorBrush(Color.Parse(showAccounts ? "#8D99A5" : "#5CD7EA"));
-            SettingsConfigurationTabButton.BorderThickness = showAccounts ? new Thickness(0) : new Thickness(0, 0, 0, 2);
-            SettingsConfigurationTabButton.BorderBrush = new SolidColorBrush(Color.Parse("#5CD7EA"));
+            SettingsConfigurationTabButton.Classes.Remove("selected");
+            if (!showAccounts)
+                SettingsConfigurationTabButton.Classes.Add("selected");
         }
         RefreshAccountModeUi();
     }
