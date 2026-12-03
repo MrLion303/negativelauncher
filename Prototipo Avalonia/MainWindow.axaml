@@ -225,7 +225,13 @@
       <Setter Property="Template">
         <ControlTemplate>
           <Grid>
-            <Track Name="PART_Track" VerticalAlignment="Center">
+            <Track Name="PART_Track"
+                   Minimum="{TemplateBinding Minimum}"
+                   Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value}"
+                   Orientation="{TemplateBinding Orientation}"
+                   IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                   VerticalAlignment="Center">
               <Track.DecreaseRepeatButton>
                 <RepeatButton Classes="settings-slider-decrease" Height="5"/>
               </Track.DecreaseRepeatButton>
@@ -340,8 +346,14 @@
         </ControlTemplate>
       </Setter>
     </Style>
+    <Style Selector="Button.settings-action:pointerover">
+      <Setter Property="Background" Value="#29333E"/>
+    </Style>
     <Style Selector="Button.settings-action:pointerover /template/ Border#Body">
       <Setter Property="Opacity" Value="0.88"/>
+    </Style>
+    <Style Selector="Button.settings-action:pressed">
+      <Setter Property="Background" Value="#29333E"/>
     </Style>
     <Style Selector="Button.settings-action:pressed /template/ Border#Body">
       <Setter Property="Opacity" Value="0.72"/>
@@ -827,7 +839,7 @@
                           <TextBlock Text="Memoria RAM" Foreground="#DCE0E4" FontSize="14" FontWeight="SemiBold"/>
                           <TextBlock Text="Cantidad máxima de memoria que Minecraft puede usar." Foreground="#78838E" FontSize="12" Margin="0,4,0,8"/>
                           <Grid ColumnDefinitions="*,100">
-                            <Slider x:Name="RamSlider" Classes="settings-slider" Grid.Column="0" Minimum="1024" Maximum="16384" Value="4096" TickFrequency="256" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="RamSlider_ValueChanged" Foreground="#58D0E3" Background="#2A313A"/>
+                            <Slider x:Name="RamSlider" Classes="settings-slider" Grid.Column="0" Minimum="1024" Maximum="16384" Value="4096" TickFrequency="256" IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="RamSlider_ValueChanged"/>
                             <Border Grid.Column="1" Background="#20262D" CornerRadius="6" Padding="10,6" Margin="12,0,0,0">
                               <TextBlock x:Name="RamValueText" Text="4096 MB" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                             </Border>
