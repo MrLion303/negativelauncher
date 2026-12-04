@@ -134,6 +134,85 @@
                     Margin="0,0,0,9"
                     Click="VerifyIntegrity_Click"/>
 
+                <StackPanel
+                    x:Name="DeveloperPlaytimePanel"
+                    Visibility="Collapsed"
+                    Margin="0,2,0,12">
+
+                    <TextBlock
+                        Text="AJUSTAR TIEMPO JUGADO"
+                        Foreground="#6AD8E8"
+                        FontSize="11"
+                        FontWeight="SemiBold"
+                        Margin="0,0,0,8"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="34"/>
+                            <RowDefinition Height="34"/>
+                        </Grid.RowDefinitions>
+
+                        <Button
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Content="+5 minutos"
+                            Style="{StaticResource OptionButton}"
+                            Height="34"
+                            HorizontalContentAlignment="Center"
+                            Padding="0"
+                            Background="#243B41"
+                            Margin="0,0,7,6"
+                            Click="AddFiveMinutes_Click"/>
+
+                        <Button
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Content="-5 minutos"
+                            Style="{StaticResource OptionButton}"
+                            Height="34"
+                            HorizontalContentAlignment="Center"
+                            Padding="0"
+                            Background="#3A3133"
+                            Margin="0,0,0,6"
+                            Click="SubtractFiveMinutes_Click"/>
+
+                        <Button
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Content="+1 hora"
+                            Style="{StaticResource OptionButton}"
+                            Height="34"
+                            HorizontalContentAlignment="Center"
+                            Padding="0"
+                            Background="#243B41"
+                            Margin="0,0,7,0"
+                            Click="AddOneHour_Click"/>
+
+                        <Button
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Content="-1 hora"
+                            Style="{StaticResource OptionButton}"
+                            Height="34"
+                            HorizontalContentAlignment="Center"
+                            Padding="0"
+                            Background="#3A3133"
+                            Margin="0"
+                            Click="SubtractOneHour_Click"/>
+                    </Grid>
+
+                    <TextBlock
+                        x:Name="DeveloperPlaytimeText"
+                        Text="Tiempo jugado: 0 d  00 h  00 min"
+                        Foreground="#AEB8C2"
+                        FontSize="10"
+                        Margin="4,8,4,0"/>
+                </StackPanel>
+
 
 				<TextBlock
                     Text="La verificación vuelve a instalar los archivos oficiales del modpack y de Minecraft, pero conserva archivos extra que hayas añadido."
