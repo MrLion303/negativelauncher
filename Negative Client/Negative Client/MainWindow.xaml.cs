@@ -687,9 +687,19 @@ namespace Negative_Client
 
             foreach (InstalledInstance instance in
                 _instances.Values
-                    .OrderBy(
+                    .OrderByDescending(
                         instance =>
-                            instance.Name))
+                            instance.LastPlayedUtc ?? DateTime.MinValue)
+                    .ThenByDescending(
+                        instance =>
+                            string.Equals(
+                                instance.Id,
+                                _lastPlayedInstanceId,
+                                StringComparison.OrdinalIgnoreCase))
+                    .ThenBy(
+                        instance =>
+                            instance.Name,
+                        StringComparer.CurrentCultureIgnoreCase))
             {
                 string letter =
                     string.IsNullOrWhiteSpace(
@@ -1822,6 +1832,23 @@ namespace Negative_Client
                 _runningMinecraftInstanceId =
                     instanceId;
 
+                // Registrar el inicio correcto para ordenar la barra lateral
+                // por la instancia jugada más recientemente.
+                _selectedInstance.LastPlayedUtc =
+                    DateTime.UtcNow;
+
+                await _instanceService.SaveAsync(
+                    _selectedInstance);
+
+                _lastPlayedInstanceId =
+                    _selectedInstance.Id;
+
+                await _launcherStateService
+                    .SetLastPlayedInstanceIdAsync(
+                        _selectedInstance.Id);
+
+                RefreshInstanceButtons();
+
                 PlaytimeService playtimeService =
                     new PlaytimeService();
 
@@ -1853,15 +1880,6 @@ namespace Negative_Client
 
                     _gameConsoleWindow.Show();
                 }
-
-
-                _lastPlayedInstanceId =
-                    _selectedInstance.Id;
-
-
-                await _launcherStateService
-                    .SetLastPlayedInstanceIdAsync(
-                        _selectedInstance.Id);
 
 
                 StatusText.Text =
