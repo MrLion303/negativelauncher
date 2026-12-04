@@ -2985,7 +2985,9 @@ namespace Negative_Client
 
             InstanceOptionsWindow window =
                 new InstanceOptionsWindow(
-                    _selectedInstance.Name)
+                    _selectedInstance.Name,
+                    _selectedInstance.Id,
+                    _developerModeEnabled)
                 {
                     Owner =
                         this
@@ -2994,6 +2996,8 @@ namespace Negative_Client
 
             bool? result =
                 window.ShowDialog();
+
+            RefreshInstancePlaytimeText(_selectedInstance.Id);
 
 
             if (result != true)
