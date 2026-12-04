@@ -6,6 +6,9 @@
 
         public string Name { get; set; } = string.Empty;
 
+        // Fecha UTC de la última vez que esta instancia inició Minecraft.
+        public DateTime? LastPlayedUtc { get; set; }
+
         public string InstallCode { get; set; } = string.Empty;
 
 
