@@ -106,6 +106,44 @@ namespace Negative_Client.Services
             }
         }
 
+        public void AdjustTotalSeconds(string instanceId, long adjustmentSeconds)
+        {
+            if (string.IsNullOrWhiteSpace(instanceId))
+                throw new ArgumentException("El identificador de la instancia no es válido.", nameof(instanceId));
+
+            string path = GetRecordPath(instanceId);
+            using Mutex mutex = GetMutex(instanceId);
+            bool acquired = false;
+
+            try
+            {
+                acquired = AcquireMutex(mutex, TimeSpan.FromSeconds(10));
+                if (!acquired)
+                    throw new TimeoutException("No se pudo bloquear el registro del tiempo jugado.");
+
+                PlaytimeRecord record = ReadRecord(path);
+
+                long adjustedTotal;
+                try
+                {
+                    adjustedTotal = checked(record.TotalSeconds + adjustmentSeconds);
+                }
+                catch (OverflowException)
+                {
+                    adjustedTotal = adjustmentSeconds > 0 ? long.MaxValue : 0;
+                }
+
+                record.TotalSeconds = Math.Max(0, adjustedTotal);
+                WriteRecord(path, record);
+            }
+            finally
+            {
+                if (acquired)
+                    mutex.ReleaseMutex();
+            }
+        }
+
+
         public void StartMonitoring(string instanceId, Process minecraftProcess)
         {
             if (string.IsNullOrWhiteSpace(instanceId) || minecraftProcess == null)
