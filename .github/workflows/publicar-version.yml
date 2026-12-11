@@ -13,6 +13,14 @@ on:
         required: false
         default: false
         type: boolean
+      update_type:
+        description: "Tipo de actualización para el launcher"
+        required: true
+        default: "optional"
+        type: choice
+        options:
+          - optional
+          - required
   push:
     branches:
       - main
@@ -29,6 +37,7 @@ jobs:
     env:
       VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '1.0.2' }}
       REPLACE_EXISTING: ${{ github.event_name == 'push' || inputs.replace_existing }}
+      UPDATE_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.update_type || 'optional' }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
@@ -40,8 +49,147 @@ jobs:
       - name: Validar versión y revisar que no exista la Release
         shell: pwsh
         run: |
-          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$') {
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+
+
+          gh release view "v$env:VERSION" --repo "$env:GITHUB_REPOSITORY" *> $null
+          $releaseExists = ($LASTEXITCODE -eq 0)
+          $global:LASTEXITCODE = 0
+
+          if ($releaseExists -and $env:REPLACE_EXISTING -ne "true") {
+            throw "La Release v$env:VERSION ya existe. Activa replace_existing solo si realmente necesitas reemplazar su instalador."
+          }
+
+      - name: Instalar .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Instalar Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Restaurar dependencias
+        shell: pwsh
+        run: dotnet restore "Negative Client/Negative Client/Negative Client.csproj"
+
+      - name: Compilar launcher con versión oficial
+        shell: pwsh
+        run: |
+          $assemblyVersion = "$env:VERSION.0"
+          dotnet publish "Negative Client/Negative Client/Negative Client.csproj" `
+            --configuration Release `
+            --runtime win-x64 `
+            --self-contained true `
+            --output "./publicacion" `
+            "-p:Version=$env:VERSION" `
+            "-p:AssemblyVersion=$assemblyVersion" `
+            "-p:FileVersion=$assemblyVersion" `
+            -p:PublishSingleFile=false `
+            -p:IncludeNativeLibrariesForSelfExtract=false `
+            -p:IncludeAllContentForSelfExtract=false `
+            -p:PublishTrimmed=false `
+            -p:DebugType=None `
+            -p:DebugSymbols=false
+          if ($LASTEXITCODE -ne 0) {
+            throw "La compilación falló; no se publicará la Release."
+          }
+          if (-not (Test-Path "./publicacion/Negative Client.exe")) {
+            throw "No se encontró Negative Client.exe en la publicación."
+          }
+
+          $totalBytes = (Get-ChildItem "./publicacion" -File -Recurse | Measure-Object Length -Sum).Sum
+          Write-Host ("Tamaño de la aplicación antes de comprimir: {0:N1} MB" -f ($totalBytes / 1MB))
+
+      - name: Compilar instalador gráfico
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            throw "No se encontró el compilador de Inno Setup."
+          }
+
+          $releaseDirectory = Join-Path $PWD "release-assets"
+          New-Item -ItemType Directory -Force -Path $releaseDirectory | Out-Null
+
+          & $iscc "/DAppVersion=$env:VERSION" "/O$releaseDirectory" "./instalador/NegativeClient.iss"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup no pudo generar el instalador."
+          }
+
+          $setup = Get-ChildItem $releaseDirectory -Filter "Negative-Client-Instalador-Windows-x64-$env:VERSION.exe" -File
+          if (-not $setup) {
+            throw "No se encontró el instalador esperado para la versión $env:VERSION."
+          }
+
+          Write-Host ("Instalador listo: {0} ({1:N1} MB)" -f $setup[0].FullName, ($setup[0].Length / 1MB))
+
+      - name: Verificar que el instalador se puede abrir como PE de Windows
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem "./release-assets" -Filter "*.exe" -File | Select-Object -First 1
+          if (-not $setup) { throw "No existe el instalador compilado." }
+          $bytes = [System.IO.File]::ReadAllBytes($setup.FullName)
+          if ($bytes.Length -lt 2 -or $bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) {
+            throw "El instalador generado no tiene una cabecera MZ válida."
+          }
+          Write-Host "Cabecera del instalador válida."
+
+      - name: Publicar Release oficial
+        shell: pwsh
+        run: |
+          $updateTypeLabel = if ($env:UPDATE_TYPE -eq "required") { "Obligatoria" } else { "Opcional" }
+          $notes = @(
+            "Tipo de actualización: $updateTypeLabel",
+            "<!-- negative-client-update: $env:UPDATE_TYPE -->",
+            "",
+            "Cambios de la actualización:",
+            "",
+            "- Solución de bugs.",
+            "- Arreglo del problema del Minecraft2Shell",
+            "- Añadimos contador de tiempo jugado a cada instancia.",
+            "- Actualización en el instalador."
+          ) -join [Environment]::NewLine
+
+          $notesPath = Join-Path $PWD "release-notes.md"
+          Set-Content -Path $notesPath -Value $notes -Encoding utf8
+
+          $setup = Get-ChildItem "./release-assets" -Filter "*.exe" -File | Select-Object -First 1
+          gh release view "v$env:VERSION" --repo "$env:GITHUB_REPOSITORY" *> $null
+          $releaseExists = ($LASTEXITCODE -eq 0)
+          $global:LASTEXITCODE = 0
+
+          if ($releaseExists) {
+            if ($env:REPLACE_EXISTING -ne "true") {
+              throw "La Release ya existe y no se autorizó reemplazar su instalador."
+            }
+
+            & gh release upload "v$env:VERSION" "$($setup.FullName)" --clobber --repo "$env:GITHUB_REPOSITORY"
+            if ($LASTEXITCODE -ne 0) {
+              throw "No se pudo reemplazar el instalador de la Release."
+            }
+
+            & gh release edit "v$env:VERSION" --notes-file "$notesPath" --repo "$env:GITHUB_REPOSITORY"
+            if ($LASTEXITCODE -ne 0) {
+              throw "No se pudieron actualizar las notas y la política de la Release."
+            }
+          }
+          else {
+            & gh release create "v$env:VERSION" "$($setup.FullName)" `
+              --repo "$env:GITHUB_REPOSITORY" `
+              --target "$env:GITHUB_SHA" `
+              --title "Negative Client $env:VERSION" `
+              --notes-file "$notesPath"
+          }
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "No se pudo publicar o actualizar la Release. Revisa los registros antes de reintentar."
+          }
+) {
             throw "La versión debe seguir el formato mayor.menor.parche, por ejemplo 1.0.0."
+          }
+
+          if ($env:UPDATE_TYPE -notin @("optional", "required")) {
+            throw "El tipo de actualización debe ser optional o required."
           }
 
           gh release view "v$env:VERSION" --repo "$env:GITHUB_REPOSITORY" *> $null

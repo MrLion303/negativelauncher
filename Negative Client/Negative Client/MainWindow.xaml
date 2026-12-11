@@ -975,7 +975,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="50"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="126"/>
+                    <ColumnDefinition Width="168"/>
                 </Grid.ColumnDefinitions>
 
 
@@ -1020,6 +1020,24 @@
                     Grid.Column="2"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right">
+
+                    <Button
+                        x:Name="UpdateAvailableButton"
+                        Style="{StaticResource WindowButton}"
+                        Visibility="Collapsed"
+                        ToolTip="Hay una actualización disponible"
+                        Click="UpdateAvailable_Click">
+                        <Viewbox Width="15" Height="15">
+                            <Path
+                                x:Name="UpdateAvailableIcon"
+                                Stroke="#7BE7F6"
+                                StrokeThickness="1.8"
+                                StrokeStartLineCap="Round"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                Data="M 12,2 L 12,15 M 6,10 L 12,16 L 18,10 M 4,21 L 20,21"/>
+                        </Viewbox>
+                    </Button>
 
                     <!-- Minimizar: línea pequeña y centrada -->
                     <Button
@@ -2061,31 +2079,6 @@
 
                     </Border>
 
-                    <!-- AVISO DE ACTUALIZACIÓN DEL CLIENTE -->
-                    <Border
-                        x:Name="UpdateAvailableBorder"
-                        Grid.RowSpan="2"
-                        Panel.ZIndex="20"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Top"
-                        Margin="0,120,20,0"
-                        Padding="14,9"
-                        Background="#B8860B"
-                        BorderBrush="#E6B84C"
-                        BorderThickness="1"
-                        CornerRadius="7"
-                        Cursor="Hand"
-                        MouseLeftButtonUp="UpdateAvailable_Click"
-                        ToolTip="Haz clic para instalar la actualización"
-                        Visibility="Collapsed">
-                        <TextBlock
-                            Text="Hay una actualización del cliente disponible. Haz clic para instalarla."
-                            Foreground="#FFF4CC"
-                            FontSize="12"
-                            FontWeight="SemiBold"/>
-                    </Border>
-
-
                     <!-- CENTRO -->
 
                     <StackPanel
@@ -2333,6 +2326,58 @@
             </Grid>
 
 
+
+            <!-- BLOQUEO PARA ACTUALIZACIONES OBLIGATORIAS -->
+            <Grid
+                x:Name="MandatoryUpdateOverlay"
+                Grid.Row="1"
+                Panel.ZIndex="90"
+                Background="#D9090B0E"
+                Visibility="Collapsed">
+                <Border
+                    MaxWidth="470"
+                    Margin="24"
+                    Padding="30,26"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="#171D23"
+                    BorderBrush="#B8860B"
+                    BorderThickness="1"
+                    CornerRadius="12">
+                    <StackPanel>
+                        <TextBlock
+                            Text="ACTUALIZACIÓN OBLIGATORIA"
+                            Foreground="#E6B84C"
+                            FontSize="13"
+                            FontWeight="Bold"
+                            HorizontalAlignment="Center"/>
+                        <TextBlock
+                            x:Name="MandatoryUpdateVersionText"
+                            Text="Hay una nueva versión disponible."
+                            Foreground="White"
+                            FontSize="21"
+                            FontWeight="SemiBold"
+                            TextAlignment="Center"
+                            TextWrapping="Wrap"
+                            Margin="0,12,0,8"/>
+                        <TextBlock
+                            Text="Debes actualizar Negative Client para continuar usando el launcher. Puedes iniciar la actualización desde aquí o con el icono de descarga de la barra superior."
+                            Foreground="#B9C6D0"
+                            FontSize="12"
+                            TextAlignment="Center"
+                            TextWrapping="Wrap"
+                            Margin="0,0,0,22"/>
+                        <Button
+                            Content="ACTUALIZAR AHORA"
+                            Style="{StaticResource OperationButtonStyle}"
+                            Height="46"
+                            Background="#8B6A18"
+                            FontSize="12"
+                            Click="MandatoryUpdateButton_Click"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
             <!-- Acceso inicial: se muestra únicamente cuando no hay una sesión válida -->
             <Grid x:Name="LoginGate" Grid.RowSpan="2" Panel.ZIndex="100"
                   Visibility="Collapsed" Background="#090B0E">
@@ -2366,14 +2411,36 @@
                         <RowDefinition Height="42"/>
                     </Grid.RowDefinitions>
                     <Grid Grid.Row="0" Background="#292B2E" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
-                        <TextBlock Text="NEGATIVE CLIENT" Foreground="#D8E0E6" FontSize="11"
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="168"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="NEGATIVE CLIENT" Foreground="#D8E0E6" FontSize="11"
                                    FontWeight="SemiBold" VerticalAlignment="Center" Margin="22,0"/>
                                             <StackPanel
-                        Grid.Column="2"
+                        Grid.Column="1"
                         Orientation="Horizontal"
                         HorizontalAlignment="Right">
 
-                        <!-- Minimizar: línea pequeña y centrada -->
+                        <Button
+                        x:Name="LoginUpdateAvailableButton"
+                        Style="{StaticResource WindowButton}"
+                        Visibility="Collapsed"
+                        ToolTip="Hay una actualización disponible"
+                        Click="UpdateAvailable_Click">
+                        <Viewbox Width="15" Height="15">
+                            <Path
+                                x:Name="LoginUpdateAvailableIcon"
+                                Stroke="#7BE7F6"
+                                StrokeThickness="1.8"
+                                StrokeStartLineCap="Round"
+                                StrokeEndLineCap="Round"
+                                StrokeLineJoin="Round"
+                                Data="M 12,2 L 12,15 M 6,10 L 12,16 L 18,10 M 4,21 L 20,21"/>
+                        </Viewbox>
+                    </Button>
+
+                    <!-- Minimizar: línea pequeña y centrada -->
                         <Button
                             Style="{StaticResource WindowButton}"
                             Click="Minimize_Click">

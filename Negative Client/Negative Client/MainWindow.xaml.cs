@@ -34,6 +34,7 @@ namespace Negative_Client
         private LauncherUpdateService? _launcherUpdateService;
         private LauncherUpdateInfo? _availableLauncherUpdate;
         private bool _updateOperationRunning;
+        private bool _launcherUpdateCheckCompleted;
 
         private readonly Dictionary<string, InstalledInstance> _instances =
             new(StringComparer.OrdinalIgnoreCase);
@@ -322,41 +323,83 @@ namespace Negative_Client
             {
                 _launcherUpdateService = new LauncherUpdateService();
 
-                LauncherUpdateInfo? update =
+                _availableLauncherUpdate =
                     await _launcherUpdateService.CheckForUpdatesAsync();
 
-                _availableLauncherUpdate = update;
-                UpdateAvailableBorder.Visibility =
-                    update == null
-                        ? Visibility.Collapsed
-                        : Visibility.Visible;
-
-                if (update != null)
-                {
-                    UpdateAvailableBorder.ToolTip =
-                        $"Instalar la versión {update.Version}";
-
-                    // Preguntar una vez al detectar la actualización; el aviso seguirá visible si se rechaza.
-                    await PromptForLauncherUpdateAsync(update);
-                }
+                _launcherUpdateCheckCompleted = true;
+                RefreshLauncherUpdateUi();
             }
             catch
             {
                 // Si GitHub no está disponible, el launcher continúa funcionando normalmente.
                 _availableLauncherUpdate = null;
-                UpdateAvailableBorder.Visibility = Visibility.Collapsed;
+                _launcherUpdateCheckCompleted = true;
+                RefreshLauncherUpdateUi();
             }
         }
 
+
+        private void RefreshLauncherUpdateUi()
+        {
+            bool updateAvailable = _availableLauncherUpdate != null;
+            Visibility visibility = updateAvailable
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            UpdateAvailableButton.Visibility = visibility;
+            LoginUpdateAvailableButton.Visibility = visibility;
+
+            MandatoryUpdateOverlay.Visibility =
+                _availableLauncherUpdate?.IsMandatory == true
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+
+            if (_availableLauncherUpdate is not LauncherUpdateInfo update)
+            {
+                return;
+            }
+
+            string updateType =
+                update.IsMandatory ? "obligatoria" : "opcional";
+            string tooltip =
+                $"Actualizar a Negative Client {update.Version} ({updateType})";
+
+            UpdateAvailableButton.ToolTip = tooltip;
+            LoginUpdateAvailableButton.ToolTip = tooltip;
+
+            Brush iconBrush = update.IsMandatory
+                ? new SolidColorBrush(Color.FromRgb(230, 184, 76))
+                : new SolidColorBrush(Color.FromRgb(123, 231, 246));
+
+            UpdateAvailableIcon.Stroke = iconBrush;
+            LoginUpdateAvailableIcon.Stroke = iconBrush;
+
+            MandatoryUpdateVersionText.Text =
+                $"La versión {update.Version} es necesaria para continuar.";
+        }
+
+
         private async void UpdateAvailable_Click(
             object sender,
-            MouseButtonEventArgs e)
+            RoutedEventArgs e)
         {
             if (_availableLauncherUpdate != null)
             {
                 await PromptForLauncherUpdateAsync(_availableLauncherUpdate);
             }
         }
+
+
+        private async void MandatoryUpdateButton_Click(
+            object sender,
+            RoutedEventArgs e)
+        {
+            if (_availableLauncherUpdate != null)
+            {
+                await PromptForLauncherUpdateAsync(_availableLauncherUpdate);
+            }
+        }
+
 
         private async Task PromptForLauncherUpdateAsync(LauncherUpdateInfo update)
         {
@@ -379,11 +422,13 @@ namespace Negative_Client
 
             if (answer != MessageBoxResult.Yes)
             {
+                // No se guarda el rechazo: el icono seguirá visible y volverá a aparecer al abrir el launcher.
                 return;
             }
 
             _updateOperationRunning = true;
-            UpdateAvailableBorder.IsEnabled = false;
+            UpdateAvailableButton.IsEnabled = false;
+            LoginUpdateAvailableButton.IsEnabled = false;
 
             LauncherUpdateProgressWindow progressWindow = new()
             {
@@ -420,7 +465,8 @@ namespace Negative_Client
                 }
 
                 _updateOperationRunning = false;
-                UpdateAvailableBorder.IsEnabled = true;
+                UpdateAvailableButton.IsEnabled = true;
+                LoginUpdateAvailableButton.IsEnabled = true;
 
                 MessageBox.Show(
                     this,
@@ -1658,6 +1704,23 @@ namespace Negative_Client
             object sender,
             RoutedEventArgs e)
         {
+            if (!_launcherUpdateCheckCompleted)
+            {
+                MessageBox.Show(
+                    this,
+                    "Espera a que termine la comprobación de actualizaciones antes de iniciar Minecraft.",
+                    "Comprobando actualizaciones",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            if (_availableLauncherUpdate?.IsMandatory == true)
+            {
+                await PromptForLauncherUpdateAsync(_availableLauncherUpdate);
+                return;
+            }
+
             if (_developerPageActive)
             {
                 await HandleDeveloperPlayButtonAsync();

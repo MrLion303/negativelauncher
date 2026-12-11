@@ -7,7 +7,10 @@ using System.Threading.Tasks;
 
 namespace Negative_Client.Services
 {
-    public sealed record LauncherUpdateInfo(string Version, string DownloadUrl);
+    public sealed record LauncherUpdateInfo(
+        string Version,
+        string DownloadUrl,
+        bool IsMandatory);
 
     public sealed class LauncherUpdateService
     {
@@ -68,6 +71,20 @@ namespace Negative_Client.Services
             string expectedAssetName =
                 $"Negative-Client-Instalador-Windows-x64-{latestVersion}.exe";
 
+            string releaseBody = root.TryGetProperty("body", out JsonElement bodyElement) &&
+                bodyElement.ValueKind == JsonValueKind.String
+                    ? bodyElement.GetString() ?? string.Empty
+                    : string.Empty;
+
+            // Las Releases antiguas o sin clasificación explícita se consideran opcionales.
+            bool isMandatory =
+                releaseBody.Contains(
+                    "<!-- negative-client-update: required -->",
+                    StringComparison.OrdinalIgnoreCase) ||
+                releaseBody.Contains(
+                    "Tipo de actualización: Obligatoria",
+                    StringComparison.OrdinalIgnoreCase);
+
             foreach (JsonElement asset in assets.EnumerateArray())
             {
                 string name = asset.TryGetProperty("name", out JsonElement nameElement)
@@ -81,7 +98,10 @@ namespace Negative_Client.Services
                     Uri.TryCreate(url, UriKind.Absolute, out Uri? installerUri) &&
                     (installerUri.Scheme == Uri.UriSchemeHttps))
                 {
-                    return new LauncherUpdateInfo(latestVersion.ToString(3), installerUri.AbsoluteUri);
+                    return new LauncherUpdateInfo(
+                        latestVersion.ToString(3),
+                        installerUri.AbsoluteUri,
+                        isMandatory);
                 }
             }
 
