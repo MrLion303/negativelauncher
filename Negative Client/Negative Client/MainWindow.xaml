@@ -1016,13 +1016,15 @@
                     HorizontalAlignment="Center"/>
 
 
-                <StackPanel
-                    Grid.Column="2"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right">
+                <Grid Grid.Column="2">
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="42"/>
+        <ColumnDefinition Width="126"/>
+    </Grid.ColumnDefinitions>
 
-                    <Button
+<Button
                         x:Name="UpdateAvailableButton"
+                        Grid.Column="0"
                         Style="{StaticResource WindowButton}"
                         Visibility="Collapsed"
                         ToolTip="Hay una actualización disponible"
@@ -1039,37 +1041,42 @@
                         </Viewbox>
                     </Button>
 
-                    <!-- Minimizar: línea pequeña y centrada -->
-                    <Button
-                        Style="{StaticResource WindowButton}"
-                        Click="Minimize_Click">
+    <StackPanel
+        Grid.Column="1"
+        Orientation="Horizontal"
+        HorizontalAlignment="Right">
 
-                        <Viewbox
-                            Width="10"
-                            Height="10">
-
-                            <Path
-                                Stroke="#DDDDDD"
-                                StrokeThickness="1.4"
-                                StrokeStartLineCap="Square"
-                                StrokeEndLineCap="Square"
-                                Data="M 1,8 L 9,8"/>
-
-                        </Viewbox>
-
-                    </Button>
-
-                    <Button
-                        Content="□"
-                        Style="{StaticResource WindowButton}"
-                        Click="Maximize_Click"/>
-
-                    <Button
-                        Content="×"
-                        Style="{StaticResource WindowButton}"
-                        Click="Close_Click"/>
-
-                </StackPanel>
+    <!-- Minimizar: línea pequeña y centrada -->
+                        <Button
+                            Style="{StaticResource WindowButton}"
+                            Click="Minimize_Click">
+    
+                            <Viewbox
+                                Width="10"
+                                Height="10">
+    
+                                <Path
+                                    Stroke="#DDDDDD"
+                                    StrokeThickness="1.4"
+                                    StrokeStartLineCap="Square"
+                                    StrokeEndLineCap="Square"
+                                    Data="M 1,8 L 9,8"/>
+    
+                            </Viewbox>
+    
+                        </Button>
+    
+                        <Button
+                            Content="□"
+                            Style="{StaticResource WindowButton}"
+                            Click="Maximize_Click"/>
+    
+                        <Button
+                            Content="×"
+                            Style="{StaticResource WindowButton}"
+                            Click="Close_Click"/>
+    </StackPanel>
+</Grid>
 
             </Grid>
 
@@ -2417,13 +2424,15 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0" Text="NEGATIVE CLIENT" Foreground="#D8E0E6" FontSize="11"
                                    FontWeight="SemiBold" VerticalAlignment="Center" Margin="22,0"/>
-                                            <StackPanel
-                        Grid.Column="1"
-                        Orientation="Horizontal"
-                        HorizontalAlignment="Right">
+                                            <Grid Grid.Column="1">
+    <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="42"/>
+        <ColumnDefinition Width="126"/>
+    </Grid.ColumnDefinitions>
 
-                        <Button
+<Button
                         x:Name="LoginUpdateAvailableButton"
+                        Grid.Column="0"
                         Style="{StaticResource WindowButton}"
                         Visibility="Collapsed"
                         ToolTip="Hay una actualización disponible"
@@ -2440,37 +2449,42 @@
                         </Viewbox>
                     </Button>
 
-                    <!-- Minimizar: línea pequeña y centrada -->
-                        <Button
-                            Style="{StaticResource WindowButton}"
-                            Click="Minimize_Click">
+    <StackPanel
+        Grid.Column="1"
+        Orientation="Horizontal"
+        HorizontalAlignment="Right">
 
-                            <Viewbox
-                                Width="10"
-                                Height="10">
-
-                                <Path
-                                    Stroke="#DDDDDD"
-                                    StrokeThickness="1.4"
-                                    StrokeStartLineCap="Square"
-                                    StrokeEndLineCap="Square"
-                                    Data="M 1,8 L 9,8"/>
-
-                            </Viewbox>
-
-                        </Button>
-
-                        <Button
-                            Content="□"
-                            Style="{StaticResource WindowButton}"
-                            Click="Maximize_Click"/>
-
-                        <Button
-                            Content="×"
-                            Style="{StaticResource WindowButton}"
-                            Click="Close_Click"/>
-
-                    </StackPanel>
+    <!-- Minimizar: línea pequeña y centrada -->
+                            <Button
+                                Style="{StaticResource WindowButton}"
+                                Click="Minimize_Click">
+    
+                                <Viewbox
+                                    Width="10"
+                                    Height="10">
+    
+                                    <Path
+                                        Stroke="#DDDDDD"
+                                        StrokeThickness="1.4"
+                                        StrokeStartLineCap="Square"
+                                        StrokeEndLineCap="Square"
+                                        Data="M 1,8 L 9,8"/>
+    
+                                </Viewbox>
+    
+                            </Button>
+    
+                            <Button
+                                Content="□"
+                                Style="{StaticResource WindowButton}"
+                                Click="Maximize_Click"/>
+    
+                            <Button
+                                Content="×"
+                                Style="{StaticResource WindowButton}"
+                                Click="Close_Click"/>
+    </StackPanel>
+</Grid>
                     </Grid>
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Margin="30,26,30,22" VerticalAlignment="Center">
