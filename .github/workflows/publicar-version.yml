@@ -27,7 +27,7 @@ jobs:
     name: Compilar instalador gráfico y publicar Release
     runs-on: windows-latest
     env:
-      VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '1.0.4' }}
+      VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '1.0.5' }}
       REPLACE_EXISTING: ${{ github.event_name == 'push' || inputs.replace_existing }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
