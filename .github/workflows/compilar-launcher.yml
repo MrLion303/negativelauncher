@@ -7,6 +7,9 @@ on:
       - main
     paths:
       - 'Negative Client/**'
+      - 'NegativeLauncher.Core/**'
+      - 'NegativeLauncher.Core.Tests/**'
+      - 'Prototipo Avalonia/**'
       - '.github/workflows/compilar-launcher.yml'
       - 'instalador/**'
 
@@ -31,6 +34,21 @@ jobs:
 
       - name: Restaurar dependencias
         run: dotnet restore "Negative Client/Negative Client/Negative Client.csproj"
+
+      - name: Restaurar proyecto multiplataforma
+        run: dotnet restore "Prototipo Avalonia/NegativeLauncher.AvaloniaPrototype.csproj"
+
+      - name: Validar núcleo compartido y aplicación Avalonia
+        shell: pwsh
+        run: |
+          dotnet build "NegativeLauncher.Core/NegativeLauncher.Core.csproj" --configuration Release --no-restore
+          if ($LASTEXITCODE -ne 0) { throw "No se pudo compilar NegativeLauncher.Core." }
+
+          dotnet build "Prototipo Avalonia/NegativeLauncher.AvaloniaPrototype.csproj" --configuration Release --no-restore
+          if ($LASTEXITCODE -ne 0) { throw "No se pudo compilar Negative Launcher para macOS/Linux." }
+
+          dotnet run --project "NegativeLauncher.Core.Tests/NegativeLauncher.Core.Tests.csproj" --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas del núcleo compartido." }
 
       - name: Publicar launcher con archivos separados
         shell: pwsh
