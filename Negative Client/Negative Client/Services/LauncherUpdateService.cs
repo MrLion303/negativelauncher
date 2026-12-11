@@ -9,8 +9,7 @@ namespace Negative_Client.Services
 {
     public sealed record LauncherUpdateInfo(
         string Version,
-        string DownloadUrl,
-        bool IsMandatory);
+        string DownloadUrl);
 
     public sealed class LauncherUpdateService
     {
@@ -76,14 +75,6 @@ namespace Negative_Client.Services
                     ? bodyElement.GetString() ?? string.Empty
                     : string.Empty;
 
-            // Las Releases antiguas o sin clasificación explícita se consideran opcionales.
-            bool isMandatory =
-                releaseBody.Contains(
-                    "<!-- negative-client-update: required -->",
-                    StringComparison.OrdinalIgnoreCase) ||
-                releaseBody.Contains(
-                    "Tipo de actualización: Obligatoria",
-                    StringComparison.OrdinalIgnoreCase);
 
             foreach (JsonElement asset in assets.EnumerateArray())
             {
@@ -100,8 +91,7 @@ namespace Negative_Client.Services
                 {
                     return new LauncherUpdateInfo(
                         latestVersion.ToString(3),
-                        installerUri.AbsoluteUri,
-                        isMandatory);
+                        installerUri.AbsoluteUri);
                 }
             }
 

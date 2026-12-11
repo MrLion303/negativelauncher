@@ -34,7 +34,6 @@ namespace Negative_Client
         private LauncherUpdateService? _launcherUpdateService;
         private LauncherUpdateInfo? _availableLauncherUpdate;
         private bool _updateOperationRunning;
-        private bool _launcherUpdateCheckCompleted;
 
         private readonly Dictionary<string, InstalledInstance> _instances =
             new(StringComparer.OrdinalIgnoreCase);
@@ -326,7 +325,6 @@ namespace Negative_Client
                 _availableLauncherUpdate =
                     await _launcherUpdateService.CheckForUpdatesAsync();
 
-                _launcherUpdateCheckCompleted = true;
                 RefreshLauncherUpdateUi();
 
                 if (_availableLauncherUpdate != null)
@@ -339,7 +337,6 @@ namespace Negative_Client
             {
                 // Si GitHub no está disponible, el launcher continúa funcionando normalmente.
                 _availableLauncherUpdate = null;
-                _launcherUpdateCheckCompleted = true;
                 RefreshLauncherUpdateUi();
             }
         }
@@ -353,18 +350,12 @@ namespace Negative_Client
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
-            MandatoryUpdateOverlay.Visibility =
-                _availableLauncherUpdate?.IsMandatory == true
-                    ? Visibility.Visible
-                    : Visibility.Collapsed;
 
             if (_availableLauncherUpdate is LauncherUpdateInfo update)
             {
                 UpdateAvailableBorder.ToolTip =
                     $"Instalar la versión {update.Version}";
 
-                MandatoryUpdateVersionText.Text =
-                    $"La versión {update.Version} es necesaria para continuar.";
             }
         }
 
@@ -379,16 +370,6 @@ namespace Negative_Client
             }
         }
 
-
-        private async void MandatoryUpdateButton_Click(
-            object sender,
-            RoutedEventArgs e)
-        {
-            if (_availableLauncherUpdate != null)
-            {
-                await PromptForLauncherUpdateAsync(_availableLauncherUpdate);
-            }
-        }
 
 
         private async Task PromptForLauncherUpdateAsync(LauncherUpdateInfo update)
@@ -1692,23 +1673,6 @@ namespace Negative_Client
             object sender,
             RoutedEventArgs e)
         {
-            if (!_launcherUpdateCheckCompleted)
-            {
-                MessageBox.Show(
-                    this,
-                    "Espera a que termine la comprobación de actualizaciones antes de iniciar Minecraft.",
-                    "Comprobando actualizaciones",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-                return;
-            }
-
-            if (_availableLauncherUpdate?.IsMandatory == true)
-            {
-                await PromptForLauncherUpdateAsync(_availableLauncherUpdate);
-                return;
-            }
-
             if (_developerPageActive)
             {
                 await HandleDeveloperPlayButtonAsync();
