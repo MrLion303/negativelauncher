@@ -106,6 +106,13 @@ namespace Negative_Client.Services
 
             foreach (string relativePath in managedFiles)
             {
+                // Preferencias y datos personales nunca se eliminan aunque
+                // el ZIP del modpack los haya incluido.
+                if (IsPreservedUserFile(relativePath))
+                {
+                    continue;
+                }
+
                 string filePath =
                     CombineRelativePath(
                         instanceDirectory,

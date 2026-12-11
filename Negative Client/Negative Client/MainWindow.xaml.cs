@@ -3955,10 +3955,10 @@ namespace Negative_Client
                         operation);
                 }
 
+                modpackFilesRemoved = true;
+
                 await RemoveInstanceLocalFilesAsync(
                     instance.Id);
-
-                modpackFilesRemoved = true;
 
                 InstalledInstance reinstallSeed =
                     new()
@@ -3967,7 +3967,10 @@ namespace Negative_Client
                         Name = instance.Name,
                         LastPlayedUtc = instance.LastPlayedUtc,
                         InstallCode = instance.InstallCode,
-                        IsInstalled = false,
+
+                        // El instalador usa el modo transaccional para poder
+                        // revertir archivos parciales si la reinstalación falla.
+                        IsInstalled = true,
 
                         // Se conservan los datos del Minecraft ya instalado.
                         RuntimePrepared = instance.RuntimePrepared,
