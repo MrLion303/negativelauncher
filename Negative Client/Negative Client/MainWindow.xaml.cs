@@ -3068,8 +3068,18 @@ namespace Negative_Client
                     break;
 
 
+                case InstanceOptionsAction.Reinstall:
+                    await ReinstallSelectedInstanceAsync();
+                    break;
+
+
                 case InstanceOptionsAction.Delete:
                     await DeleteSelectedInstanceAsync();
+                    break;
+
+
+                case InstanceOptionsAction.Uninstall:
+                    await UninstallSelectedInstanceAsync();
                     break;
             }
         }
@@ -3678,6 +3688,470 @@ namespace Negative_Client
             }
         }
 
+
+        private async Task RemoveInstanceLocalFilesAsync(
+            string instanceId)
+        {
+            new ScreenshotArchiveService()
+                .DeleteArchivesForInstance(instanceId);
+
+            string instanceDirectory =
+                _instanceService.GetInstanceDirectory(instanceId);
+
+            if (Directory.Exists(instanceDirectory))
+            {
+                await Task.Run(
+                    () => Directory.Delete(
+                        instanceDirectory,
+                        recursive: true));
+            }
+
+            string cacheDirectory =
+                Path.Combine(
+                    ImageCacheService.CacheRoot,
+                    instanceId);
+
+            if (Directory.Exists(cacheDirectory))
+            {
+                await Task.Run(
+                    () => Directory.Delete(
+                        cacheDirectory,
+                        recursive: true));
+            }
+
+            // Limpia temporales que hayan quedado de operaciones interrumpidas.
+            string temporaryRoot =
+                InstanceService.TempRoot;
+
+            if (Directory.Exists(temporaryRoot))
+            {
+                foreach (string temporaryDirectory in
+                    Directory.GetDirectories(
+                        temporaryRoot,
+                        instanceId + "-*"))
+                {
+                    if (Directory.Exists(temporaryDirectory))
+                    {
+                        await Task.Run(
+                            () => Directory.Delete(
+                                temporaryDirectory,
+                                recursive: true));
+                    }
+                }
+            }
+        }
+
+
+        private async Task MarkInstanceUninstalledAsync(
+            InstalledInstance instance)
+        {
+            instance.IsInstalled = false;
+            instance.RuntimePrepared = false;
+            instance.LaunchVersionName = string.Empty;
+
+            _instances[instance.Id] = instance;
+
+            // Conserva la ficha para que la instancia siga en el listado.
+            await _instanceService.SaveAsync(instance);
+        }
+
+
+        private async Task UninstallSelectedInstanceAsync()
+        {
+            if (_selectedInstance == null)
+            {
+                return;
+            }
+
+            InstalledInstance instance =
+                _selectedInstance;
+
+            if (IsMinecraftRunning(instance.Id))
+            {
+                MessageBox.Show(
+                    "Cierra Minecraft antes de desinstalar esta instalación.",
+                    "Desinstalar instalación",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
+            if (_operations.TryGetValue(
+                    instance.Id,
+                    out InstanceOperationState? operation) &&
+                operation.IsRunning)
+            {
+                MessageBox.Show(
+                    "Espera a que termine la operación actual antes de desinstalar la instalación.",
+                    "Desinstalar instalación",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
+            try
+            {
+                await RemoveInstanceLocalFilesAsync(instance.Id);
+                await MarkInstanceUninstalledAsync(instance);
+
+                _remoteManifests.Remove(instance.Id);
+
+                StatusText.Text =
+                    "Instalación desinstalada. La instancia permanece en la lista.";
+
+                RefreshInstanceButtons();
+
+                await SelectInstanceAsync(instance);
+
+                MessageBox.Show(
+                    "La instalación se desinstaló correctamente. La instancia seguirá apareciendo en la lista y podrás descargarla de nuevo.",
+                    "Desinstalación completada",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    await MarkInstanceUninstalledAsync(instance);
+                }
+                catch
+                {
+                }
+
+                RefreshInstanceButtons();
+
+                MessageBox.Show(
+                    "No se pudo completar la desinstalación.\n\n" + ex.Message,
+                    "Error al desinstalar",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
+
+        private async Task ReinstallSelectedInstanceAsync()
+        {
+            if (_selectedInstance == null)
+            {
+                return;
+            }
+
+            InstalledInstance instance =
+                _selectedInstance;
+
+            if (IsMinecraftRunning(instance.Id))
+            {
+                MessageBox.Show(
+                    "Cierra Minecraft antes de reinstalar esta instalación.",
+                    "Reinstalar instalación",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+
+                return;
+            }
+
+            if (_operations.TryGetValue(
+                    instance.Id,
+                    out InstanceOperationState? existingOperation) &&
+                existingOperation.IsRunning)
+            {
+                ShowOperationState(
+                    instance.Id,
+                    existingOperation);
+
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(instance.InstallCode))
+            {
+                MessageBox.Show(
+                    "Esta instancia no tiene un código de instalación asociado, por lo que no se puede recuperar el modpack para reinstalarlo.",
+                    "Reinstalar instalación",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                return;
+            }
+
+            InstanceOperationState operation =
+                new()
+                {
+                    IsRunning = true,
+                    IsUpdate = true,
+                    Progress = 0,
+                    Message = "Preparando reinstalación...",
+                    StageMessage = "Preparando reinstalación...",
+                    ButtonText = "REINSTALANDO..."
+                };
+
+            _operations[instance.Id] = operation;
+
+            ShowOperationState(
+                instance.Id,
+                operation);
+
+            bool instanceFilesRemoved = false;
+
+            try
+            {
+                ModpackManifest? manifest =
+                    await _modpackCatalogService.FindByCodeAsync(
+                        instance.InstallCode);
+
+                if (manifest == null)
+                {
+                    throw new InvalidOperationException(
+                        "No se encontró el modpack asociado al código de instalación.");
+                }
+
+                if (!string.Equals(
+                        manifest.Id,
+                        instance.Id,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidOperationException(
+                        "El código de instalación corresponde a otra instancia. No se eliminaron los archivos actuales.");
+                }
+
+                operation.Manifest = manifest;
+                operation.Controller.ThrowIfStopped();
+
+                instanceFilesRemoved = true;
+
+                operation.Message =
+                    "Eliminando archivos anteriores...";
+
+                operation.StageMessage =
+                    operation.Message;
+
+                if (IsSelected(instance.Id))
+                {
+                    ShowOperationState(
+                        instance.Id,
+                        operation);
+                }
+
+                await RemoveInstanceLocalFilesAsync(instance.Id);
+
+                InstalledInstance reinstallSeed =
+                    new()
+                    {
+                        Id = instance.Id,
+                        Name = instance.Name,
+                        LastPlayedUtc = instance.LastPlayedUtc,
+                        InstallCode = instance.InstallCode,
+                        IsInstalled = false,
+                        RuntimePrepared = false,
+                        LaunchVersionName = string.Empty,
+                        InstalledVersion = instance.InstalledVersion,
+                        MinecraftVersion = instance.MinecraftVersion,
+                        Loader = instance.Loader,
+                        LoaderVersion = instance.LoaderVersion,
+                        IconFileId = instance.IconFileId,
+                        BackgroundFileId = instance.BackgroundFileId
+                    };
+
+                Progress<double> archiveProgress =
+                    new(
+                        percentage =>
+                        {
+                            if (!IsValidProgressValue(percentage))
+                            {
+                                return;
+                            }
+
+                            double safe =
+                                Math.Clamp(percentage, 0, 100);
+
+                            operation.Progress =
+                                safe * 0.60;
+
+                            operation.Message =
+                                $"Instalando los archivos del modpack... {safe:0}%";
+
+                            if (IsSelected(instance.Id))
+                            {
+                                ShowOperationState(
+                                    instance.Id,
+                                    operation);
+                            }
+                        });
+
+                InstalledInstance installed =
+                    await _modpackInstallerService.InstallOrUpdateAsync(
+                        manifest,
+                        instance.InstallCode,
+                        reinstallSeed,
+                        archiveProgress,
+                        operation.Controller);
+
+                installed.Id = instance.Id;
+                installed.LastPlayedUtc = instance.LastPlayedUtc;
+
+                LauncherPreferences preferences =
+                    await _launcherPreferencesService.LoadAsync();
+
+                string runtimeStage =
+                    "Preparando Minecraft...";
+
+                double runtimePercentage =
+                    0;
+
+                Progress<double> runtimeProgress =
+                    new(
+                        percentage =>
+                        {
+                            if (!IsValidProgressValue(percentage))
+                            {
+                                return;
+                            }
+
+                            runtimePercentage =
+                                Math.Clamp(percentage, 0, 100);
+
+                            operation.Progress =
+                                60 + (runtimePercentage * 0.40);
+
+                            operation.Message =
+                                $"{runtimeStage} {runtimePercentage:0}%";
+
+                            if (IsSelected(instance.Id))
+                            {
+                                ShowOperationState(
+                                    instance.Id,
+                                    operation);
+                            }
+                        });
+
+                Progress<string> runtimeStatus =
+                    new(
+                        message =>
+                        {
+                            if (!string.IsNullOrWhiteSpace(message))
+                            {
+                                runtimeStage = message;
+                            }
+
+                            operation.Message =
+                                $"{runtimeStage} {runtimePercentage:0}%";
+
+                            if (IsSelected(instance.Id))
+                            {
+                                ShowOperationState(
+                                    instance.Id,
+                                    operation);
+                            }
+                        });
+
+                string launchVersionName =
+                    await RunPausableRuntimePhaseAsync(
+                        operation.Controller,
+                        cancellationToken =>
+                            _minecraftGameService.PrepareAsync(
+                                installed,
+                                preferences,
+                                runtimeProgress,
+                                runtimeStatus,
+                                cancellationToken));
+
+                installed.RuntimePrepared = true;
+                installed.LaunchVersionName = launchVersionName;
+                installed.LastPlayedUtc = instance.LastPlayedUtc;
+
+                await _instanceService.SaveAsync(installed);
+
+                _instances[installed.Id] = installed;
+                _remoteManifests[installed.Id] = manifest;
+
+                operation.Progress = 100;
+
+                StatusText.Text =
+                    "La instalación se reinstaló correctamente.";
+
+                MessageBox.Show(
+                    "La instalación se reconstruyó desde cero. Se eliminaron los archivos anteriores y se preparó nuevamente el modpack y Minecraft.",
+                    "Reinstalación completada",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (OperationCanceledException)
+            {
+                if (operation.Controller.IsStopped &&
+                    operation.Manifest != null)
+                {
+                    _modpackInstallerService.ClearPendingDownload(
+                        operation.Manifest);
+                }
+
+                if (instanceFilesRemoved)
+                {
+                    try
+                    {
+                        await RemoveInstanceLocalFilesAsync(instance.Id);
+                        await MarkInstanceUninstalledAsync(instance);
+                    }
+                    catch (Exception cleanupException)
+                    {
+                        MessageBox.Show(
+                            "La reinstalación se detuvo y no se pudo terminar de limpiar la instancia.\n\n" +
+                            cleanupException.Message,
+                            "Limpieza incompleta",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Error);
+                    }
+                }
+
+                StatusText.Text =
+                    "Reinstalación detenida.";
+            }
+            catch (Exception ex)
+            {
+                string errorMessage =
+                    ex.Message;
+
+                if (instanceFilesRemoved)
+                {
+                    try
+                    {
+                        await RemoveInstanceLocalFilesAsync(instance.Id);
+                        await MarkInstanceUninstalledAsync(instance);
+                    }
+                    catch (Exception cleanupException)
+                    {
+                        errorMessage +=
+                            "\n\nTampoco se pudo completar la limpieza de los archivos restantes: " +
+                            cleanupException.Message;
+                    }
+                }
+
+                MessageBox.Show(
+                    errorMessage,
+                    "No se pudo reinstalar la instalación",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            finally
+            {
+                operation.IsRunning = false;
+
+                _operations.Remove(instance.Id);
+
+                operation.Controller.Dispose();
+
+                RefreshInstanceButtons();
+
+                if (_instances.TryGetValue(
+                        instance.Id,
+                        out InstalledInstance? current) &&
+                    IsSelected(instance.Id))
+                {
+                    await SelectInstanceAsync(current);
+                }
+            }
+        }
 
         // =====================================================
         // CUENTA RÁPIDA EN INSTALACIONES
