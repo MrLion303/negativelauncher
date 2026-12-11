@@ -328,6 +328,12 @@ namespace Negative_Client
 
                 _launcherUpdateCheckCompleted = true;
                 RefreshLauncherUpdateUi();
+
+                if (_availableLauncherUpdate != null)
+                {
+                    // El aviso permanece visible aunque el usuario rechace la instalación.
+                    await PromptForLauncherUpdateAsync(_availableLauncherUpdate);
+                }
             }
             catch
             {
@@ -342,46 +348,30 @@ namespace Negative_Client
         private void RefreshLauncherUpdateUi()
         {
             bool updateAvailable = _availableLauncherUpdate != null;
-            Visibility visibility = updateAvailable
+
+            UpdateAvailableBorder.Visibility = updateAvailable
                 ? Visibility.Visible
                 : Visibility.Collapsed;
-
-            UpdateAvailableButton.Visibility = visibility;
-            LoginUpdateAvailableButton.Visibility = visibility;
 
             MandatoryUpdateOverlay.Visibility =
                 _availableLauncherUpdate?.IsMandatory == true
                     ? Visibility.Visible
                     : Visibility.Collapsed;
 
-            if (_availableLauncherUpdate is not LauncherUpdateInfo update)
+            if (_availableLauncherUpdate is LauncherUpdateInfo update)
             {
-                return;
+                UpdateAvailableBorder.ToolTip =
+                    $"Instalar la versión {update.Version}";
+
+                MandatoryUpdateVersionText.Text =
+                    $"La versión {update.Version} es necesaria para continuar.";
             }
-
-            string updateType =
-                update.IsMandatory ? "obligatoria" : "opcional";
-            string tooltip =
-                $"Actualizar a Negative Client {update.Version} ({updateType})";
-
-            UpdateAvailableButton.ToolTip = tooltip;
-            LoginUpdateAvailableButton.ToolTip = tooltip;
-
-            Brush iconBrush = update.IsMandatory
-                ? new SolidColorBrush(Color.FromRgb(230, 184, 76))
-                : new SolidColorBrush(Color.FromRgb(123, 231, 246));
-
-            UpdateAvailableIcon.Stroke = iconBrush;
-            LoginUpdateAvailableIcon.Stroke = iconBrush;
-
-            MandatoryUpdateVersionText.Text =
-                $"La versión {update.Version} es necesaria para continuar.";
         }
 
 
         private async void UpdateAvailable_Click(
             object sender,
-            RoutedEventArgs e)
+            MouseButtonEventArgs e)
         {
             if (_availableLauncherUpdate != null)
             {
@@ -422,13 +412,12 @@ namespace Negative_Client
 
             if (answer != MessageBoxResult.Yes)
             {
-                // No se guarda el rechazo: el icono seguirá visible y volverá a aparecer al abrir el launcher.
+                // El aviso permanente seguirá visible mientras la actualización esté disponible.
                 return;
             }
 
             _updateOperationRunning = true;
-            UpdateAvailableButton.IsEnabled = false;
-            LoginUpdateAvailableButton.IsEnabled = false;
+            UpdateAvailableBorder.IsEnabled = false;
 
             LauncherUpdateProgressWindow progressWindow = new()
             {
@@ -465,8 +454,7 @@ namespace Negative_Client
                 }
 
                 _updateOperationRunning = false;
-                UpdateAvailableButton.IsEnabled = true;
-                LoginUpdateAvailableButton.IsEnabled = true;
+                UpdateAvailableBorder.IsEnabled = true;
 
                 MessageBox.Show(
                     this,
