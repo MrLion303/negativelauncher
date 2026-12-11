@@ -6,26 +6,18 @@ on:
       version:
         description: "Versión estable para publicar (ej. 1.0.0)"
         required: true
-        default: "1.0.4"
+        default: "1.0.5"
         type: string
       replace_existing:
         description: "Reemplazar el instalador de una Release ya publicada"
         required: false
         default: false
         type: boolean
-      update_type:
-        description: "Tipo de actualización para el launcher"
-        required: true
-        default: "optional"
-        type: choice
-        options:
-          - optional
-          - required
   push:
     branches:
       - main
     paths:
-      - ".github/release-triggers/v1.0.4.txt"
+      - ".github/release-triggers/v1.0.5.txt"
 
 permissions:
   contents: write
@@ -37,7 +29,6 @@ jobs:
     env:
       VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '1.0.4' }}
       REPLACE_EXISTING: ${{ github.event_name == 'push' || inputs.replace_existing }}
-      UPDATE_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.update_type || 'optional' }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
@@ -140,19 +131,11 @@ jobs:
         shell: pwsh
         run: |
           if ($env:GITHUB_EVENT_NAME -eq "push") {
-            # La v1.0.4 muestra una sola nota; el comentario HTML conserva
-            # la marca de actualización que necesita Negative Client.
-            $notes = @(
-              "- solución de errores",
-              "<!-- negative-client-update: optional -->"
-            ) -join [Environment]::NewLine
+            # Mantener el mismo formato breve de la Release anterior.
+            $notes = "- solución de errores"
           }
           else {
-            $updateTypeLabel = if ($env:UPDATE_TYPE -eq "required") { "Obligatoria" } else { "Opcional" }
             $notes = @(
-              "Tipo de actualización: $updateTypeLabel",
-              "<!-- negative-client-update: $env:UPDATE_TYPE -->",
-              "",
               "Cambios del parche:",
               "",
               "- Ahora se muestra la última vez que jugaste una instancia.",
