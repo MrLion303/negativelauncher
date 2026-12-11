@@ -6,7 +6,7 @@ on:
       version:
         description: "Versión estable para publicar (ej. 1.0.0)"
         required: true
-        default: "1.0.2"
+        default: "1.0.3"
         type: string
       replace_existing:
         description: "Reemplazar el instalador de una Release ya publicada"
@@ -25,7 +25,7 @@ on:
     branches:
       - main
     paths:
-      - ".github/release-triggers/v1.0.2.txt"
+      - ".github/release-triggers/v1.0.3.txt"
 
 permissions:
   contents: write
@@ -35,7 +35,7 @@ jobs:
     name: Compilar instalador gráfico y publicar Release
     runs-on: windows-latest
     env:
-      VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '1.0.2' }}
+      VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '1.0.3' }}
       REPLACE_EXISTING: ${{ github.event_name == 'push' || inputs.replace_existing }}
       UPDATE_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.update_type || 'optional' }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -144,12 +144,14 @@ jobs:
             "Tipo de actualización: $updateTypeLabel",
             "<!-- negative-client-update: $env:UPDATE_TYPE -->",
             "",
-            "Cambios de la actualización:",
+            "Cambios del parche:",
             "",
-            "- Solución de bugs.",
-            "- Arreglo del problema del Minecraft2Shell",
-            "- Añadimos contador de tiempo jugado a cada instancia.",
-            "- Actualización en el instalador."
+            "- Ahora se muestra la última vez que jugaste una instancia.",
+            "- Ahora puedes reinstalar o desinstalar por completo una instancia sin que desaparezca de la lista de tus modpacks, eliminando también los datos de configuración.",
+            "- Corrección de errores y actualización del método de actualización del launcher.",
+            "- Ajustes en el menú de capturas de pantalla: ahora muestra un texto tutorial sobre su funcionamiento y el orden predeterminado cambió a 'Más nuevas a más antiguas'.",
+            "- Se agregaron textos indicativos y se modificaron algunos existentes.",
+            "- La última instancia jugada se posicionará encima de las demás."
           ) -join [Environment]::NewLine
 
           $notesPath = Join-Path $PWD "release-notes.md"

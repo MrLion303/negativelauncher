@@ -1,0 +1,1 @@
+# Trigger para publicar Negative Client 1.0.3 como actualización opcional.
