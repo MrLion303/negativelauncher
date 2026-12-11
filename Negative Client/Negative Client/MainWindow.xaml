@@ -2268,6 +2268,22 @@
                     </StackPanel>
 
 
+                    <!-- Última sesión de la instancia seleccionada -->
+                    <TextBlock
+                        x:Name="InstanceLastSessionText"
+                        Grid.RowSpan="2"
+                        Panel.ZIndex="35"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,78,49"
+                        Foreground="#AEB8C2"
+                        FontSize="10"
+                        FontWeight="Normal"
+                        Text="Última sesión: Nunca"
+                        Visibility="Collapsed"
+                        IsHitTestVisible="False"/>
+
+
                     <!-- Tiempo acumulado de juego de la instancia seleccionada -->
                     <TextBlock
                         x:Name="InstancePlaytimeText"

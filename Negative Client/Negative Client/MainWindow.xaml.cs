@@ -568,6 +568,9 @@ namespace Negative_Client
             InstancePlaytimeText.Visibility =
                 Visibility.Collapsed;
 
+            InstanceLastSessionText.Visibility =
+                Visibility.Collapsed;
+
             MainCenterPanel.Visibility =
                 Visibility.Collapsed;
 
@@ -887,6 +890,10 @@ namespace Negative_Client
             InstancePlaytimeText.Visibility =
                 Visibility.Visible;
 
+            InstanceLastSessionText.Visibility =
+                Visibility.Visible;
+
+            RefreshInstanceLastSessionText(instance);
             RefreshInstancePlaytimeText(instance.Id);
 
             AccountQuickPopup.IsOpen =
@@ -1836,6 +1843,8 @@ namespace Negative_Client
                 // por la instancia jugada más recientemente.
                 _selectedInstance.LastPlayedUtc =
                     DateTime.UtcNow;
+
+                RefreshInstanceLastSessionText(_selectedInstance);
 
                 await _instanceService.SaveAsync(
                     _selectedInstance);
@@ -2967,6 +2976,28 @@ namespace Negative_Client
                     _selectedInstance.Id,
                     instanceId,
                     StringComparison.OrdinalIgnoreCase);
+        }
+
+
+        private void RefreshInstanceLastSessionText(InstalledInstance? instance)
+        {
+            if (instance?.LastPlayedUtc is not DateTime lastPlayedUtc)
+            {
+                InstanceLastSessionText.Text = "Última sesión: Nunca";
+                return;
+            }
+
+            string lastSessionDate =
+                lastPlayedUtc
+                    .ToLocalTime()
+                    .ToString(
+                        "d MMM",
+                        System.Globalization.CultureInfo.GetCultureInfo("es-MX"))
+                    .TrimEnd('.')
+                    .ToLowerInvariant();
+
+            InstanceLastSessionText.Text =
+                "Última sesión: " + lastSessionDate;
         }
 
 
