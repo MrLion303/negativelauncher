@@ -337,12 +337,12 @@ namespace Negative_Client
             {
                 return
                     selectedItem.Tag?.ToString() ??
-                    "default";
+                    "newest";
             }
 
 
             return
-                "default";
+                "newest";
         }
 
 
@@ -390,7 +390,11 @@ namespace Negative_Client
                             .ToList(),
 
                     _ =>
-                        query.ToList()
+                        query
+                            .OrderByDescending(
+                                item =>
+                                    item.CapturedAt)
+                            .ToList()
                 };
 
 

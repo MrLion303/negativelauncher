@@ -1333,6 +1333,13 @@
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
 
+                                <TextBlock
+                                    Text="Click izquierdo: abrir captura. Click derecho: copiar al portapapeles."
+                                    Foreground="#87939F"
+                                    FontSize="11"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,14,0"/>
+
                                 <Button
                                     x:Name="GalleryRefreshButton"
                                     Content="ACTUALIZAR"
@@ -1416,7 +1423,6 @@
                                     SelectedIndex="0"
                                     SelectionChanged="GalleryFilters_Changed">
 
-                                    <ComboBoxItem Content="Orden predeterminado" Tag="default"/>
                                     <ComboBoxItem Content="Más nuevas → más antiguas" Tag="newest"/>
                                     <ComboBoxItem Content="Más antiguas → más nuevas" Tag="oldest"/>
 
