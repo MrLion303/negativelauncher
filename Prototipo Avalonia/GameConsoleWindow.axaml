@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="NegativeLauncher.AvaloniaPrototype.GameConsoleWindow"
+        Title="Consola de Minecraft"
+        Width="860" Height="520" MinWidth="620" MinHeight="360"
+        Background="#0B0F14" Foreground="#DCE4EA"
+        SystemDecorations="None" CanResize="True"
+        WindowStartupLocation="CenterScreen">
+  <Window.Styles>
+    <Style Selector="Button.console-window-control">
+      <Setter Property="Width" Value="42"/>
+      <Setter Property="Height" Value="38"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Margin" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#DCE4EA"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="CornerRadius" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.console-window-control:pointerover">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.console-window-control:pressed">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+  </Window.Styles>
+  <Border BorderBrush="#313B45" BorderThickness="1" Background="#0B0F14" PointerPressed="Root_PointerPressed">
+    <Grid RowDefinitions="46,*,32">
+      <Border Grid.Row="0" Background="#1D242B" BorderBrush="#313B45" BorderThickness="0,0,0,1" PointerPressed="TitleBar_PointerPressed">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0" Spacing="10">
+            <TextBlock x:Name="ConsoleTitleText" Text="Consola de Minecraft" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <Border Background="#25303A" CornerRadius="10" Padding="8,3">
+              <TextBlock Text="SOLO LECTURA" Foreground="#88DDEA" FontSize="9" FontWeight="Bold"/>
+            </Border>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="0">
+            <Button Classes="console-window-control" Click="Minimize_Click">
+              <Border Width="11" Height="2" Background="#DCE4EA"/>
+            </Button>
+            <Button Classes="console-window-control" Content="×" FontSize="17" Click="Close_Click"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <TextBox x:Name="ConsoleTextBox" Grid.Row="1" Margin="10" Padding="10"
+                 Background="#070A0D" Foreground="#D7E0E7" BorderBrush="#242E37" BorderThickness="1"
+                 FontFamily="Consolas, DejaVu Sans Mono, monospace" FontSize="12" IsReadOnly="True" CaretBrush="Transparent" AcceptsReturn="True"
+                 TextWrapping="NoWrap" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" AcceptsTab="True"/>
+      <Border Grid.Row="2" Background="#10161C">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock x:Name="ConsoleStatusText" Text="Leyendo salida del juego..." Foreground="#7F8C97" FontSize="10" Margin="12,0,0,0" VerticalAlignment="Center"/>
+          <Button Grid.Column="1" Content="LIMPIAR" Width="70" Height="22" Margin="0,0,8,0" VerticalAlignment="Center" Background="#252E37" Foreground="#D7E0E7" BorderThickness="0" FontSize="9" Cursor="Hand" Click="Clear_Click"/>
+        </Grid>
+      </Border>
+    </Grid>
+  </Border>
+</Window>
