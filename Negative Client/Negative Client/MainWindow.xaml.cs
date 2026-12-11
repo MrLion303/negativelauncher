@@ -3692,34 +3692,14 @@ namespace Negative_Client
         private async Task RemoveInstanceLocalFilesAsync(
             string instanceId)
         {
-            new ScreenshotArchiveService()
-                .DeleteArchivesForInstance(instanceId);
-
-            string instanceDirectory =
-                _instanceService.GetInstanceDirectory(instanceId);
-
-            if (Directory.Exists(instanceDirectory))
-            {
-                await Task.Run(
-                    () => Directory.Delete(
-                        instanceDirectory,
-                        recursive: true));
-            }
-
-            string cacheDirectory =
-                Path.Combine(
-                    ImageCacheService.CacheRoot,
+            // Elimina solo los archivos que el instalador tiene registrados
+            // como parte del modpack. No toca Minecraft compartido, Java,
+            // versiones, bibliotecas, assets ni archivos personales.
+            await _modpackInstallerService
+                .UninstallModpackFilesAsync(
                     instanceId);
 
-            if (Directory.Exists(cacheDirectory))
-            {
-                await Task.Run(
-                    () => Directory.Delete(
-                        cacheDirectory,
-                        recursive: true));
-            }
-
-            // Limpia temporales que hayan quedado de operaciones interrumpidas.
+            // Limpia únicamente carpetas temporales de extracción de este pack.
             string temporaryRoot =
                 InstanceService.TempRoot;
 
@@ -3746,12 +3726,10 @@ namespace Negative_Client
             InstalledInstance instance)
         {
             instance.IsInstalled = false;
-            instance.RuntimePrepared = false;
-            instance.LaunchVersionName = string.Empty;
 
             _instances[instance.Id] = instance;
 
-            // Conserva la ficha para que la instancia siga en el listado.
+            // Conserva la ficha y el estado de Minecraft ya preparado.
             await _instanceService.SaveAsync(instance);
         }
 
@@ -3861,7 +3839,7 @@ namespace Negative_Client
             if (IsMinecraftRunning(instance.Id))
             {
                 MessageBox.Show(
-                    "Cierra Minecraft antes de reinstalar esta instalación.",
+                    "Cierra Minecraft antes de reinstalar los archivos del modpack.",
                     "Reinstalar instalación",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -3898,8 +3876,8 @@ namespace Negative_Client
                     IsRunning = true,
                     IsUpdate = true,
                     Progress = 0,
-                    Message = "Preparando reinstalación...",
-                    StageMessage = "Preparando reinstalación...",
+                    Message = "Preparando reinstalación del modpack...",
+                    StageMessage = "Preparando reinstalación del modpack...",
                     ButtonText = "REINSTALANDO..."
                 };
 
@@ -3909,7 +3887,7 @@ namespace Negative_Client
                 instance.Id,
                 operation);
 
-            bool instanceFilesRemoved = false;
+            bool modpackFilesRemoved = false;
 
             try
             {
@@ -3932,13 +3910,40 @@ namespace Negative_Client
                         "El código de instalación corresponde a otra instancia. No se eliminaron los archivos actuales.");
                 }
 
+                // No se modifica ni prepara Minecraft. Si el catálogo ahora
+                // apunta a otra versión de juego/loader, detenemos la acción
+                // antes de borrar el modpack actual.
+                bool sameMinecraftVersion =
+                    string.Equals(
+                        manifest.MinecraftVersion,
+                        instance.MinecraftVersion,
+                        StringComparison.OrdinalIgnoreCase);
+
+                bool sameLoader =
+                    string.Equals(
+                        manifest.Loader,
+                        instance.Loader,
+                        StringComparison.OrdinalIgnoreCase);
+
+                bool sameLoaderVersion =
+                    string.Equals(
+                        manifest.LoaderVersion,
+                        instance.LoaderVersion,
+                        StringComparison.OrdinalIgnoreCase);
+
+                if (!sameMinecraftVersion ||
+                    !sameLoader ||
+                    !sameLoaderVersion)
+                {
+                    throw new InvalidOperationException(
+                        "El modpack del catálogo ahora requiere otra versión de Minecraft o del loader. Para evitar modificar tu instalación de Minecraft, no se realizó la reinstalación.");
+                }
+
                 operation.Manifest = manifest;
                 operation.Controller.ThrowIfStopped();
 
-                instanceFilesRemoved = true;
-
                 operation.Message =
-                    "Eliminando archivos anteriores...";
+                    "Eliminando archivos anteriores del modpack...";
 
                 operation.StageMessage =
                     operation.Message;
@@ -3950,7 +3955,10 @@ namespace Negative_Client
                         operation);
                 }
 
-                await RemoveInstanceLocalFilesAsync(instance.Id);
+                await RemoveInstanceLocalFilesAsync(
+                    instance.Id);
+
+                modpackFilesRemoved = true;
 
                 InstalledInstance reinstallSeed =
                     new()
@@ -3960,12 +3968,15 @@ namespace Negative_Client
                         LastPlayedUtc = instance.LastPlayedUtc,
                         InstallCode = instance.InstallCode,
                         IsInstalled = false,
-                        RuntimePrepared = false,
-                        LaunchVersionName = string.Empty,
+
+                        // Se conservan los datos del Minecraft ya instalado.
+                        RuntimePrepared = instance.RuntimePrepared,
+                        LaunchVersionName = instance.LaunchVersionName,
                         InstalledVersion = instance.InstalledVersion,
                         MinecraftVersion = instance.MinecraftVersion,
                         Loader = instance.Loader,
                         LoaderVersion = instance.LoaderVersion,
+
                         IconFileId = instance.IconFileId,
                         BackgroundFileId = instance.BackgroundFileId
                     };
@@ -3983,10 +3994,10 @@ namespace Negative_Client
                                 Math.Clamp(percentage, 0, 100);
 
                             operation.Progress =
-                                safe * 0.60;
+                                safe;
 
                             operation.Message =
-                                $"Instalando los archivos del modpack... {safe:0}%";
+                                $"Instalando archivos del modpack... {safe:0}%";
 
                             if (IsSelected(instance.Id))
                             {
@@ -4007,75 +4018,22 @@ namespace Negative_Client
                 installed.Id = instance.Id;
                 installed.LastPlayedUtc = instance.LastPlayedUtc;
 
-                LauncherPreferences preferences =
-                    await _launcherPreferencesService.LoadAsync();
+                // InstallArchiveAsync actualiza los datos del modpack.
+                // Restauramos los datos de Minecraft sin ejecutar PrepareAsync.
+                installed.RuntimePrepared =
+                    instance.RuntimePrepared;
 
-                string runtimeStage =
-                    "Preparando Minecraft...";
+                installed.LaunchVersionName =
+                    instance.LaunchVersionName;
 
-                double runtimePercentage =
-                    0;
+                installed.MinecraftVersion =
+                    instance.MinecraftVersion;
 
-                Progress<double> runtimeProgress =
-                    new(
-                        percentage =>
-                        {
-                            if (!IsValidProgressValue(percentage))
-                            {
-                                return;
-                            }
+                installed.Loader =
+                    instance.Loader;
 
-                            runtimePercentage =
-                                Math.Clamp(percentage, 0, 100);
-
-                            operation.Progress =
-                                60 + (runtimePercentage * 0.40);
-
-                            operation.Message =
-                                $"{runtimeStage} {runtimePercentage:0}%";
-
-                            if (IsSelected(instance.Id))
-                            {
-                                ShowOperationState(
-                                    instance.Id,
-                                    operation);
-                            }
-                        });
-
-                Progress<string> runtimeStatus =
-                    new(
-                        message =>
-                        {
-                            if (!string.IsNullOrWhiteSpace(message))
-                            {
-                                runtimeStage = message;
-                            }
-
-                            operation.Message =
-                                $"{runtimeStage} {runtimePercentage:0}%";
-
-                            if (IsSelected(instance.Id))
-                            {
-                                ShowOperationState(
-                                    instance.Id,
-                                    operation);
-                            }
-                        });
-
-                string launchVersionName =
-                    await RunPausableRuntimePhaseAsync(
-                        operation.Controller,
-                        cancellationToken =>
-                            _minecraftGameService.PrepareAsync(
-                                installed,
-                                preferences,
-                                runtimeProgress,
-                                runtimeStatus,
-                                cancellationToken));
-
-                installed.RuntimePrepared = true;
-                installed.LaunchVersionName = launchVersionName;
-                installed.LastPlayedUtc = instance.LastPlayedUtc;
+                installed.LoaderVersion =
+                    instance.LoaderVersion;
 
                 await _instanceService.SaveAsync(installed);
 
@@ -4085,10 +4043,10 @@ namespace Negative_Client
                 operation.Progress = 100;
 
                 StatusText.Text =
-                    "La instalación se reinstaló correctamente.";
+                    "Los archivos del modpack se reinstalaron correctamente.";
 
                 MessageBox.Show(
-                    "La instalación se reconstruyó desde cero. Se eliminaron los archivos anteriores, se instalaron nuevamente los archivos del modpack y se comprobó y preparó Minecraft.",
+                    "El modpack se reinstaló desde cero. Las versiones de Minecraft, Forge, Java y los archivos compartidos no se modificaron.",
                     "Reinstalación completada",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -4102,7 +4060,7 @@ namespace Negative_Client
                         operation.Manifest);
                 }
 
-                if (instanceFilesRemoved)
+                if (modpackFilesRemoved)
                 {
                     try
                     {
@@ -4112,7 +4070,7 @@ namespace Negative_Client
                     catch (Exception cleanupException)
                     {
                         MessageBox.Show(
-                            "La reinstalación se detuvo y no se pudo terminar de limpiar la instancia.\n\n" +
+                            "La reinstalación se detuvo y no se pudo terminar de limpiar el modpack.\n\n" +
                             cleanupException.Message,
                             "Limpieza incompleta",
                             MessageBoxButton.OK,
@@ -4121,14 +4079,14 @@ namespace Negative_Client
                 }
 
                 StatusText.Text =
-                    "Reinstalación detenida.";
+                    "Reinstalación del modpack detenida.";
             }
             catch (Exception ex)
             {
                 string errorMessage =
                     ex.Message;
 
-                if (instanceFilesRemoved)
+                if (modpackFilesRemoved)
                 {
                     try
                     {
@@ -4138,14 +4096,14 @@ namespace Negative_Client
                     catch (Exception cleanupException)
                     {
                         errorMessage +=
-                            "\n\nTampoco se pudo completar la limpieza de los archivos restantes: " +
+                            "\n\nTampoco se pudo completar la limpieza de los archivos del modpack: " +
                             cleanupException.Message;
                     }
                 }
 
                 MessageBox.Show(
                     errorMessage,
-                    "No se pudo reinstalar la instalación",
+                    "No se pudo reinstalar el modpack",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
@@ -4168,6 +4126,7 @@ namespace Negative_Client
                 }
             }
         }
+
 
         // =====================================================
         // CUENTA RÁPIDA EN INSTALACIONES

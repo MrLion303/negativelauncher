@@ -87,6 +87,67 @@ namespace Negative_Client.Services
 
 
         // =====================================================
+        // DESINSTALAR ARCHIVOS DEL MODPACK
+        // =====================================================
+
+        public async Task UninstallModpackFilesAsync(
+            string instanceId)
+        {
+            string instanceDirectory =
+                _instanceService.GetInstanceDirectory(
+                    instanceId);
+
+            Directory.CreateDirectory(
+                instanceDirectory);
+
+            HashSet<string> managedFiles =
+                await LoadManagedFilesAsync(
+                    instanceDirectory);
+
+            foreach (string relativePath in managedFiles)
+            {
+                string filePath =
+                    CombineRelativePath(
+                        instanceDirectory,
+                        relativePath);
+
+                if (File.Exists(filePath))
+                {
+                    File.Delete(filePath);
+                }
+            }
+
+            string managedFilesPath =
+                Path.Combine(
+                    instanceDirectory,
+                    ManagedFilesName);
+
+            if (File.Exists(managedFilesPath))
+            {
+                File.Delete(managedFilesPath);
+            }
+
+            // Solo elimina directorios que hayan quedado vacíos.
+            // Conserva instance.json y cualquier archivo ajeno al modpack.
+            foreach (string directory in
+                Directory.GetDirectories(
+                    instanceDirectory,
+                    "*",
+                    SearchOption.AllDirectories)
+                    .OrderByDescending(
+                        path => path.Length))
+            {
+                if (Directory.Exists(directory) &&
+                    !Directory.EnumerateFileSystemEntries(
+                        directory).Any())
+                {
+                    Directory.Delete(directory);
+                }
+            }
+        }
+
+
+        // =====================================================
         // VERIFICAR INTEGRIDAD
         //
         // Reinstala todos los archivos administrados por el ZIP,
