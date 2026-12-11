@@ -176,7 +176,7 @@ namespace Negative_Client
             bool confirmed =
                 ConfirmDangerousAction(
                     "Reinstalar instalación",
-                    "Se eliminará todo el contenido de la carpeta de esta instancia, incluidos mundos, mods, capturas y archivos añadidos manualmente. Después, Negative Client descargará e instalará el modpack y preparará Minecraft desde cero. Los archivos compartidos de Minecraft que utilizan otras instancias se conservarán. Esta acción no se puede deshacer.",
+                    "Se eliminará todo el contenido de la carpeta de esta instancia, incluidos mundos, mods, capturas y archivos añadidos manualmente. Después, Negative Client instalará nuevamente los archivos del modpack y comprobará y preparará Minecraft. Los archivos compartidos de Minecraft que utilizan otras instancias se conservarán. Esta acción no se puede deshacer.",
                     "REINSTALAR");
 
             if (!confirmed)

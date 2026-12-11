@@ -3813,15 +3813,31 @@ namespace Negative_Client
             }
             catch (Exception ex)
             {
+                string instanceDirectory =
+                    _instanceService.GetInstanceDirectory(instance.Id);
+
+                // Si la carpeta aún existe, no afirmamos que se desinstaló.
+                // Si ya fue eliminada, reconstruimos la ficha para conservarla.
+                if (!Directory.Exists(instanceDirectory))
+                {
+                    try
+                    {
+                        await MarkInstanceUninstalledAsync(instance);
+                    }
+                    catch
+                    {
+                    }
+                }
+
+                RefreshInstanceButtons();
+
                 try
                 {
-                    await MarkInstanceUninstalledAsync(instance);
+                    await SelectInstanceAsync(instance);
                 }
                 catch
                 {
                 }
-
-                RefreshInstanceButtons();
 
                 MessageBox.Show(
                     "No se pudo completar la desinstalación.\n\n" + ex.Message,
@@ -4072,7 +4088,7 @@ namespace Negative_Client
                     "La instalación se reinstaló correctamente.";
 
                 MessageBox.Show(
-                    "La instalación se reconstruyó desde cero. Se eliminaron los archivos anteriores y se preparó nuevamente el modpack y Minecraft.",
+                    "La instalación se reconstruyó desde cero. Se eliminaron los archivos anteriores, se instalaron nuevamente los archivos del modpack y se comprobó y preparó Minecraft.",
                     "Reinstalación completada",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
