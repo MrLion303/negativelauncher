@@ -1980,8 +1980,24 @@ try
         MinecraftVersion = "1.20.1", Loader = "Forge", LoaderVersion = "47.4.0",
         ArchiveFileId = "archive-file-v2"
     };
+    DateTime expectedLastPlayedUtc = new(2026, 12, 13, 18, 45, 0, DateTimeKind.Utc);
+    installedInstance.LastPlayedUtc = expectedLastPlayedUtc;
+    await instanceService.SaveAsync(installedInstance);
+
     InstalledInstance updatedInstance = await installer.InstallOrUpdateAsync(
         updateManifest, "OVERLAND-123", installedInstance);
+    Assert(updatedInstance.LastPlayedUtc == expectedLastPlayedUtc,
+        "Actualizar el modpack debe conservar la fecha de la última sesión.");
+
+    InstalledInstance repeatedUpdateInstance = await installer.InstallOrUpdateAsync(
+        updateManifest, "OVERLAND-123", updatedInstance);
+    Assert(repeatedUpdateInstance.LastPlayedUtc == expectedLastPlayedUtc,
+        "Una segunda actualización tampoco debe borrar la fecha de la última sesión.");
+
+    List<InstalledInstance> reloadedInstances = await instanceService.LoadAllAsync();
+    Assert(reloadedInstances.Single(x => x.Id == "overland").LastPlayedUtc == expectedLastPlayedUtc,
+        "La fecha de la última sesión debe permanecer guardada en instance.json después de actualizar.");
+
     Assert(updatedInstance.InstalledVersion == "1.0.1",
         "La actualización debe guardar la versión nueva del modpack.");
     Assert(File.ReadAllText(Path.Combine(installedDirectory, "mods", "ejemplo.txt")) == "mod versión dos",
