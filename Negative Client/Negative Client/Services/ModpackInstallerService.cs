@@ -413,6 +413,10 @@ namespace Negative_Client.Services
                             manifest.Name)
                             ? currentInstance.Name
                             : manifest.Name;
+
+                    // La fecha de última sesión es historial de la instancia,
+                    // no depende de los archivos del modpack que se actualizan.
+                    instance.LastPlayedUtc = currentInstance.LastPlayedUtc;
                 }
 
 
